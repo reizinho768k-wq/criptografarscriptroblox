@@ -1,1973 +1,477 @@
--- language: Luau, file: SkyHubV5.lua, target: Roblox executors (Synapse/Script-Ware/Wave), pastebin-ready
--- requer getgenv, Drawing, game:HttpGet. nomes de remotes/ferramentas variam por lugar — ajuste se o jogo usar outros.
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sky Cipher — Roblox Script Encryptor</title>
+<style>
+:root{--bg:#08090d;--panel:#11131b;--card:#171a24;--line:#242838;--accent:#00ffaa;--accent2:#5f96ff;--text:#e9edf6;--muted:#8c93aa;--danger:#ff5068;--warn:#ffbe3c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(0,255,170,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,170,.035) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:32px 20px 60px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.brand h1{font-size:30px;font-weight:800;letter-spacing:1px;color:var(--accent);text-shadow:0 0 24px rgba(0,255,170,.35)}
+.brand p{color:var(--muted);font-size:13px;margin-top:4px}
+.pill{font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:6px 12px;background:rgba(0,255,170,.06)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.card.wide{grid-column:1/-1}
+.card h2{font-size:12px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card h2 span{color:var(--muted);font-size:10px;letter-spacing:0}
+label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:12px 0 6px}
+textarea,input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 14px;font-size:13px;font-family:"Consolas",monospace;outline:none;transition:border .2s,box-shadow .2s}
+textarea:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,255,170,.1)}
+textarea{min-height:260px;resize:vertical;line-height:1.55}
+input{min-height:44px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;font-size:12px;font-weight:700;letter-spacing:.5px;color:#07100c;background:var(--accent);transition:transform .15s,filter .15s,box-shadow .15s;white-space:nowrap}
+button:hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,255,170,.22)}
+button:active{transform:translateY(0)}
+button.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
+button.ghost:hover{border-color:var(--accent)}
+button.blue{background:var(--accent2)}
+button.red{background:var(--danger);color:#fff}
+button.sm{padding:8px 10px;font-size:11px}
+.hint{font-size:11px;color:var(--muted);margin-top:8px}
+.status{margin-top:12px;font-size:12px;min-height:18px}
+.status.ok{color:var(--accent)}
+.status.err{color:var(--danger)}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tab{padding:9px 14px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:700;cursor:pointer}
+.tab.active{background:var(--accent);color:#07100c;border-color:var(--accent)}
+.panel{display:none}
+.panel.active{display:block}
+pre{background:#0b0d13;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:"Consolas",monospace;font-size:11px;color:#b8f7d8;max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:12px;color:var(--muted)}
+.step::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--accent);color:#07100c;font-weight:800;margin-right:8px}
+.step b{color:var(--text)}
+.history-item{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:12px}
+.history-item .name{flex:1;font-weight:700;color:var(--text)}
+.history-item .date{color:var(--muted);font-size:10px}
+.empty{color:var(--muted);font-size:12px;padding:10px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.brand h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>SKY CIPHER</h1>
+      <p>criptografe scripts Luau no navegador e gere o loader pronto para pastebin.</p>
+    </div>
+    <div class="pill">client-side · sem backend · index.html único</div>
+  </header>
 
-local Players = game:GetService("Players")
-local UserInputService = game:GetService("UserInputService")
-local RunService = game:GetService("RunService")
-local CoreGui = game:GetService("CoreGui")
-local TweenService = game:GetService("TweenService")
-local MarketplaceService = game:GetService("MarketplaceService")
-local Stats = game:GetService("Stats")
-local Lighting = game:GetService("Lighting")
-local Camera = workspace.CurrentCamera
-local LocalPlayer = Players.LocalPlayer
-local Mouse = LocalPlayer:GetMouse()
+  <div class="grid">
+    <section class="card">
+      <h2>1. Script <span>cole o .lua ou arraste o arquivo</span></h2>
+      <textarea id="source" placeholder="-- cole seu script Roblox aqui&#10;print('hello')" spellcheck="false"></textarea>
+      <div class="hint" id="srcInfo">0 caracteres · 0 linhas</div>
+      <div class="row" style="margin-top:10px">
+        <input type="file" id="file" accept=".lua,.txt">
+        <button class="ghost sm" id="compactBtn">compactar</button>
+        <button class="ghost sm" id="clearBtn">limpar</button>
+      </div>
+    </section>
 
--- =====================================================================
--- CONFIG GLOBAL
--- =====================================================================
-getgenv().AimbotEnabled = false
-getgenv().LegitAimbot = false
-getgenv().AimbotFOV = 150
-getgenv().AimbotSmoothness = 0.25
-getgenv().HitboxEnabled = false
-getgenv().HitboxSize = 5
-getgenv().Noclipping = false
-getgenv().TriggerBot = false
-getgenv().KillAura = false
-getgenv().AutoClick = false
-getgenv().ClickSpeed = 12
-getgenv().FlyEnabled = false
-getgenv().FlyMode = 1
-getgenv().FlySpeed = 60
-getgenv().SpinEnabled = false
-getgenv().SpinSpeed = 15
-getgenv().SpeedEnabled = false
-getgenv().WalkSpeed = 16
-getgenv().JumpEnabled = false
-getgenv().JumpPower = 50
-getgenv().InfiniteJump = false
-getgenv().GodMode = false
-getgenv().AutoRespawn = false
-getgenv().ESPMaster = false
-getgenv().ESPBoxes = true
-getgenv().ESPTracers = true
-getgenv().ESPNames = true
-getgenv().ESPHealth = true
-getgenv().ESPDistance = true
-getgenv().TeamCheck = true
-getgenv().Crosshair = false
-getgenv().Fullbright = false
-getgenv().Notifications = true
-getgenv().MenuKey = Enum.KeyCode.RightShift
-getgenv().AutoFpsBoost = false
-getgenv().FpsCap = 0
-getgenv().RenderQuality = 0
-getgenv().GfxShadows = true
-getgenv().GfxEffects = true
-getgenv().GfxLights = true
-getgenv().GfxWaterLite = false
-getgenv().GfxTextures = true
-getgenv().GfxDecals = true
-getgenv().GfxHud = true
-getgenv().Gfx3D = true
-local G = getgenv()
+    <section class="card">
+      <h2>2. Chave e execução</h2>
+      <label>Senha (A-Z 0-9 _ -)</label>
+      <div class="row">
+        <input id="password" value="SkyCipher2026" spellcheck="false">
+        <button class="ghost sm" id="genPass">gerar</button>
+      </div>
+      <div class="hint">a senha fica embutida no loader — quem tiver o loader, descriptografa.</div>
+      <label>Nome do salvamento (histórico local)</label>
+      <input id="entryName" placeholder="ex.: hub v5.2">
+      <div class="row" style="margin-top:14px">
+        <button id="encryptBtn">CRIPTografar e gerar loader</button>
+      </div>
+      <div class="status" id="status"></div>
+    </section>
 
-local savedPositions = {}
-local hidden = false
-local loading = true
-local CurrentFPS = 60
+    <section class="card wide">
+      <h2>3. Resultado</h2>
+      <div class="tabs">
+        <div class="tab active" data-tab="blob">Blob criptografado</div>
+        <div class="tab" data-tab="loader">Loader Lua</div>
+        <div class="tab" data-tab="verify">Verificar / decrypt</div>
+        <div class="tab" data-tab="history">Histórico local</div>
+      </div>
 
-local function Pcall(fn, ...)
-    local ok, a, b = pcall(fn, ...)
-    if ok then return a, b end
-    return nil
-end
+      <div class="panel active" id="p-blob">
+        <pre id="blobOut">// o resultado aparece aqui</pre>
+        <div class="row" style="margin-top:12px">
+          <button class="sm" id="copyBlob">copiar blob</button>
+          <button class="ghost sm" id="saveHistory">salvar no histórico</button>
+        </div>
+      </div>
 
-local function GetGuiParent()
-    if typeof(gethui) == "function" then
-        local h = Pcall(gethui)
-        if h then return h end
-    end
-    return CoreGui
-end
+      <div class="panel" id="p-loader">
+        <pre id="loaderOut">-- o loader completo aparece aqui</pre>
+        <div class="row" style="margin-top:12px">
+          <button class="sm" id="copyLoader">copiar loader</button>
+          <button class="blue sm" id="downloadLoader">baixar .lua</button>
+        </div>
+      </div>
 
-local GuiParent = GetGuiParent()
-Pcall(function()
-    local old = GuiParent:FindFirstChild("SkyHubV5")
-    if old then old:Destroy() end
-end)
+      <div class="panel" id="p-verify">
+        <label>Blob</label>
+        <textarea id="checkBlob" style="min-height:90px" placeholder="cole o blob aqui" spellcheck="false"></textarea>
+        <label>Senha</label>
+        <input id="checkPass" value="SkyCipher2026" spellcheck="false">
+        <div class="row" style="margin-top:12px">
+          <button class="sm" id="verifyBtn"> descriptografar</button>
+        </div>
+        <div class="status" id="verifyStatus"></div>
+        <pre id="verifyOut" style="margin-top:12px">// código descriptografado aparece aqui</pre>
+      </div>
 
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "SkyHubV5"
-ScreenGui.Parent = GuiParent
-ScreenGui.ResetOnSpawn = false
-ScreenGui.IgnoreGuiInset = true
-ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+      <div class="panel" id="p-history">
+        <div id="historyList"><div class="empty">nenhum salvamento ainda.</div></div>
+      </div>
+    </section>
+  </div>
 
--- =====================================================================
--- TEMA / ACENTO
--- =====================================================================
-local Theme = {
-    Accent = Color3.fromRGB(0, 255, 170),
-    BG = Color3.fromRGB(10, 11, 16),
-    Panel = Color3.fromRGB(17, 19, 26),
-    Card = Color3.fromRGB(26, 29, 40),
-    Text = Color3.fromRGB(236, 240, 248),
-    Muted = Color3.fromRGB(142, 150, 172),
-    Danger = Color3.fromRGB(255, 78, 106),
-    Warn = Color3.fromRGB(255, 190, 60),
-}
+  <section class="card wide" style="margin-top:18px">
+    <h2>Como usar</h2>
+    <div class="steps">
+      <div class="step"><b>Cole o script</b> e escolha uma senha.</div>
+      <div class="step"><b>Copie o loader</b> gerado na aba Loader Lua.</div>
+      <div class="step"><b>Paste no pastebin</b> e execute o link no Roblox.</div>
+    </div>
+  </section>
 
-local accentBindings = {}
-local accentCallbacks = {}
-local function BindAccent(obj, prop)
-    accentBindings[#accentBindings + 1] = { obj = obj, prop = prop }
-end
-local function OnAccent(fn)
-    accentCallbacks[#accentCallbacks + 1] = fn
-end
-local function ApplyAccent()
-    for _, b in ipairs(accentBindings) do
-        Pcall(function() b.obj[b.prop] = Theme.Accent end)
-    end
-    for _, fn in ipairs(accentCallbacks) do
-        Pcall(fn)
-    end
-end
+  <footer>Sky Cipher · AES-like XOR keystream + checksum FNV · funciona em GitHub Pages</footer>
+</div>
 
-local function Create(class, props, parent)
-    local inst = Instance.new(class)
-    for k, v in pairs(props or {}) do
-        Pcall(function() inst[k] = v end)
-    end
-    if parent then inst.Parent = parent end
-    return inst
-end
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+  const MASK = 0xFFFFFFFF;
 
-local function Corner(parent, radius)
-    return Create("UICorner", { CornerRadius = UDim.new(0, radius) }, parent)
-end
-
-local function Stroke(parent, color, thickness)
-    return Create("UIStroke", { Color = color, Thickness = thickness or 1 }, parent)
-end
-
-local function Hover(btn, hoverColor)
-    btn.MouseEnter:Connect(function()
-        TweenService:Create(btn, TweenInfo.new(0.15), { BackgroundColor3 = hoverColor }):Play()
-    end)
-    btn.MouseLeave:Connect(function()
-        TweenService:Create(btn, TweenInfo.new(0.15), {
-            BackgroundColor3 = btn:GetAttribute("BaseColor") or Color3.fromRGB(48, 52, 66),
-        }):Play()
-    end)
-end
-
--- =====================================================================
--- NOTIFICAÇÕES
--- =====================================================================
-local toastHolder = Create("Frame", {
-    AnchorPoint = Vector2.new(1, 0),
-    Position = UDim2.new(1, -16, 0, 16),
-    Size = UDim2.new(0, 260, 0, 1),
-    BackgroundTransparency = 1,
-}, ScreenGui)
-Create("UIListLayout", {
-    SortOrder = Enum.SortOrder.LayoutOrder,
-    Padding = UDim.new(0, 6),
-    HorizontalAlignment = Enum.HorizontalAlignment.Right,
-}, toastHolder)
-
-local Notify
-Notify = function(msg)
-    if not G.Notifications then return end
-    local toast = Create("Frame", {
-        BackgroundColor3 = Theme.Panel,
-        Size = UDim2.new(1, 0, 0, 34),
-        LayoutOrder = tick() * 1000,
-    }, toastHolder)
-    Corner(toast, 8)
-    local s = Stroke(toast, Theme.Accent, 1)
-    BindAccent(s, "Color")
-    local label = Create("TextLabel", {
-        BackgroundTransparency = 1,
-        Position = UDim2.new(0, 10, 0, 0),
-        Size = UDim2.new(1, -20, 1, 0),
-        Font = Enum.Font.GothamMedium,
-        Text = tostring(msg),
-        TextColor3 = Theme.Text,
-        TextSize = 11,
-        TextXAlignment = Enum.TextXAlignment.Left,
-    }, toast)
-    task.spawn(function()
-        task.wait(2.4)
-        local ti = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-        TweenService:Create(toast, ti, { BackgroundTransparency = 1, Position = toast.Position + UDim2.new(0, 40, 0, 0) }):Play()
-        TweenService:Create(label, ti, { TextTransparency = 1 }):Play()
-        TweenService:Create(s, ti, { Transparency = 1 }):Play()
-        task.wait(0.35)
-        toast:Destroy()
-    end)
-end
-
--- =====================================================================
--- LOADING
--- =====================================================================
-local LoadingFrame = Create("Frame", {
-    Name = "LoadingFrame",
-    BackgroundColor3 = Theme.BG,
-    Position = UDim2.new(0.5, -200, 0.5, -140),
-    Size = UDim2.new(0, 400, 0, 280),
-    Active = true,
-}, ScreenGui)
-Corner(LoadingFrame, 16)
-local loadStroke = Stroke(LoadingFrame, Theme.Accent, 1.5)
-BindAccent(loadStroke, "Color")
-
-local loadTopLine = Create("Frame", {
-    BackgroundColor3 = Theme.Accent,
-    BorderSizePixel = 0,
-    Size = UDim2.new(1, 0, 0, 4),
-}, LoadingFrame)
-BindAccent(loadTopLine, "BackgroundColor3")
-
-local Avatar = Create("ImageLabel", {
-    BackgroundColor3 = Color3.fromRGB(22, 24, 32),
-    Position = UDim2.new(0.5, -44, 0, 24),
-    Size = UDim2.new(0, 88, 0, 88),
-    Image = "rbxthumb://type=AvatarHeadShot&id=" .. LocalPlayer.UserId .. "&w=150&h=150",
-}, LoadingFrame)
-Corner(Avatar, 44)
-local avatarStroke = Stroke(Avatar, Theme.Accent, 2)
-BindAccent(avatarStroke, "Color")
-
-local LoadTitle = Create("TextLabel", {
-    BackgroundTransparency = 1,
-    Position = UDim2.new(0, 0, 0, 120),
-    Size = UDim2.new(1, 0, 0, 26),
-    Font = Enum.Font.GothamBold,
-    Text = "S K Y   H U B   V5",
-    TextColor3 = Theme.Accent,
-    TextSize = 20,
-}, LoadingFrame)
-BindAccent(LoadTitle, "TextColor3")
-
-Create("TextLabel", {
-    BackgroundTransparency = 1,
-    Position = UDim2.new(0, 0, 0, 146),
-    Size = UDim2.new(1, 0, 0, 18),
-    Font = Enum.Font.GothamMedium,
-    Text = " PREMIUM GAMER EDITION",
-    TextColor3 = Theme.Muted,
-    TextSize = 10,
-}, LoadingFrame)
-
-Create("TextLabel", {
-    BackgroundTransparency = 1,
-    Position = UDim2.new(0, 0, 0, 170),
-    Size = UDim2.new(1, 0, 0, 18),
-    Font = Enum.Font.GothamMedium,
-    Text = LocalPlayer.DisplayName .. " (@" .. LocalPlayer.Name .. ")",
-    TextColor3 = Theme.Text,
-    TextSize = 11,
-}, LoadingFrame)
-
-local LoadGame = Create("TextLabel", {
-    BackgroundTransparency = 1,
-    Position = UDim2.new(0, 0, 0, 190),
-    Size = UDim2.new(1, 0, 0, 18),
-    Font = Enum.Font.GothamMedium,
-    Text = " Detectando jogo...",
-    TextColor3 = Theme.Muted,
-    TextSize = 11,
-}, LoadingFrame)
-
-local LoadStatus = Create("TextLabel", {
-    BackgroundTransparency = 1,
-    Position = UDim2.new(0, 20, 0, 218),
-    Size = UDim2.new(1, -40, 0, 16),
-    Font = Enum.Font.GothamMedium,
-    Text = " Iniciando...",
-    TextColor3 = Theme.Muted,
-    TextSize = 10,
-    TextXAlignment = Enum.TextXAlignment.Left,
-}, LoadingFrame)
-
-local progressBg = Create("Frame", {
-    BackgroundColor3 = Color3.fromRGB(40, 44, 58),
-    Position = UDim2.new(0, 20, 0, 240),
-    Size = UDim2.new(1, -40, 0, 8),
-}, LoadingFrame)
-Corner(progressBg, 4)
-local progressFill = Create("Frame", {
-    BackgroundColor3 = Theme.Accent,
-    Size = UDim2.new(0, 0, 1, 0),
-}, progressBg)
-Corner(progressFill, 4)
-BindAccent(progressFill, "BackgroundColor3")
-
-task.spawn(function()
-    local info = Pcall(function() return MarketplaceService:GetProductInfo(game.PlaceId) end)
-    LoadGame.Text = " " .. ((info and info.Name) or ("Skywars // " .. tostring(game.PlaceId)))
-end)
-
-RunService.RenderStepped:Connect(function(dt)
-    if dt and dt > 0 then CurrentFPS = math.floor(1 / dt) end
-end)
-
--- =====================================================================
--- JANELA PRINCIPAL
--- =====================================================================
-local MainFrame = Create("Frame", {
-    Name = "MainFrame",
-    BackgroundColor3 = Theme.BG,
-    Position = UDim2.new(0.5, -270, 0.5, -255),
-    Size = UDim2.new(0, 540, 0, 510),
-    Active = true,
-    Draggable = true,
-    Visible = false,
-}, ScreenGui)
-Corner(MainFrame, 14)
-local mainStroke = Stroke(MainFrame, Theme.Accent, 1.5)
-BindAccent(mainStroke, "Color")
-
-local TopBar = Create("Frame", {
-    BackgroundColor3 = Theme.Panel,
-    BorderSizePixel = 0,
-    Size = UDim2.new(1, 0, 0, 52),
-}, MainFrame)
-Corner(TopBar, 14)
-Create("Frame", {
-    BackgroundColor3 = Theme.Panel,
-    BorderSizePixel = 0,
-    Position = UDim2.new(0, 0, 1, -14),
-    Size = UDim2.new(1, 0, 0, 14),
-}, TopBar)
-
-local topAccent = Create("Frame", {
-    BackgroundColor3 = Theme.Accent,
-    BorderSizePixel = 0,
-    Position = UDim2.new(0, 16, 0, 18),
-    Size = UDim2.new(0, 3, 0, 18),
-}, TopBar)
-BindAccent(topAccent, "BackgroundColor3")
-
-Create("TextLabel", {
-    BackgroundTransparency = 1,
-    Position = UDim2.new(0, 28, 0, 6),
-    Size = UDim2.new(0, 300, 0, 22),
-    Font = Enum.Font.GothamBold,
-    Text = "SKY HUB V5",
-    TextColor3 = Theme.Text,
-    TextSize = 16,
-    TextXAlignment = Enum.TextXAlignment.Left,
-}, TopBar)
-
-Create("TextLabel", {
-    BackgroundTransparency = 1,
-    Position = UDim2.new(0, 29, 0, 28),
-    Size = UDim2.new(0, 300, 0, 16),
-    Font = Enum.Font.GothamMedium,
-    Text = " premium gamer edition  •  fly modes / spin / graphics",
-    TextColor3 = Theme.Muted,
-    TextSize = 10,
-    TextXAlignment = Enum.TextXAlignment.Left,
-}, TopBar)
-
-local StatusLabel = Create("TextLabel", {
-    BackgroundTransparency = 1,
-    Position = UDim2.new(1, -150, 0, 16),
-    Size = UDim2.new(0, 100, 0, 20),
-    Font = Enum.Font.GothamBold,
-    Text = "PING -- | FPS --",
-    TextColor3 = Theme.Accent,
-    TextSize = 9,
-    TextXAlignment = Enum.TextXAlignment.Right,
-}, TopBar)
-BindAccent(StatusLabel, "TextColor3")
-
-local CloseBtn = Create("TextButton", {
-    BackgroundColor3 = Theme.Danger,
-    Position = UDim2.new(1, -38, 0.5, -11),
-    Size = UDim2.new(0, 22, 0, 22),
-    Font = Enum.Font.GothamBold,
-    Text = "x",
-    TextColor3 = Color3.fromRGB(255, 255, 255),
-    TextSize = 12,
-}, TopBar)
-Corner(CloseBtn, 6)
-CloseBtn:SetAttribute("BaseColor", Theme.Danger)
-Hover(CloseBtn, Color3.fromRGB(255, 110, 132))
-
-local Sidebar = Create("Frame", {
-    BackgroundColor3 = Theme.Panel,
-    BorderSizePixel = 0,
-    Position = UDim2.new(0, 0, 0, 52),
-    Size = UDim2.new(0, 126, 1, -52),
-}, MainFrame)
-Create("Frame", {
-    BackgroundColor3 = Color3.fromRGB(30, 34, 46),
-    BorderSizePixel = 0,
-    Position = UDim2.new(1, -1, 0, 0),
-    Size = UDim2.new(0, 1, 1, 0),
-}, Sidebar)
-Create("UIListLayout", {
-    SortOrder = Enum.SortOrder.LayoutOrder,
-    Padding = UDim.new(0, 6),
-}, Sidebar)
-Create("UIPadding", {
-    PaddingLeft = UDim.new(0, 10),
-    PaddingRight = UDim.new(0, 10),
-    PaddingTop = UDim.new(0, 12),
-}, Sidebar)
-
-local Content = Create("Frame", {
-    BackgroundTransparency = 1,
-    Position = UDim2.new(0, 126, 0, 52),
-    Size = UDim2.new(1, -126, 1, -52),
-}, MainFrame)
-
-local pages = {}
-local tabButtons = {}
-local currentTab = nil
-
-local function SelectTab(name)
-    currentTab = name
-    for n, p in pairs(pages) do p.Visible = (n == name) end
-    for n, b in pairs(tabButtons) do
-        local active = (n == name)
-        local color = active and Theme.Accent or Theme.Card
-        b.BackgroundColor3 = color
-        b.TextColor3 = active and Theme.BG or Theme.Muted
-        b:SetAttribute("BaseColor", color)
-    end
-end
-OnAccent(function()
-    if currentTab then SelectTab(currentTab) end
-end)
-
-local function MakeTab(name, glyph, order)
-    local btn = Create("TextButton", {
-        BackgroundColor3 = Theme.Card,
-        Size = UDim2.new(1, 0, 0, 38),
-        Font = Enum.Font.GothamBold,
-        Text = glyph .. "   " .. name,
-        TextColor3 = Theme.Muted,
-        TextSize = 11,
-        LayoutOrder = order,
-        AutoButtonColor = false,
-    }, Sidebar)
-    Corner(btn, 9)
-    btn:SetAttribute("BaseColor", Theme.Card)
-    Hover(btn, Color3.fromRGB(38, 42, 56))
-
-    local page = Create("ScrollingFrame", {
-        Name = name .. "Page",
-        BackgroundTransparency = 1,
-        Size = UDim2.new(1, 0, 1, 0),
-        ScrollBarThickness = 3,
-        BorderSizePixel = 0,
-        CanvasSize = UDim2.new(0, 0, 0, 0),
-        Visible = false,
-    }, Content)
-    local layout = Create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 8),
-    }, page)
-    Create("UIPadding", {
-        PaddingLeft = UDim.new(0, 16),
-        PaddingRight = UDim.new(0, 16),
-        PaddingTop = UDim.new(0, 14),
-        PaddingBottom = UDim.new(0, 18),
-    }, page)
-    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        page.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 10)
-    end)
-
-    pages[name] = page
-    tabButtons[name] = btn
-    btn.MouseButton1Click:Connect(function() SelectTab(name) end)
-    return page
-end
-
--- =====================================================================
--- CONSTRUTORES DE CONTROLE
--- =====================================================================
-local toggles = {}
-
-local function Section(parent, text, order)
-    local label = Create("TextLabel", {
-        BackgroundTransparency = 1,
-        Size = UDim2.new(1, 0, 0, 22),
-        Font = Enum.Font.GothamBold,
-        Text = text,
-        TextColor3 = Theme.Accent,
-        TextSize = 10,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        LayoutOrder = order,
-    }, parent)
-    BindAccent(label, "TextColor3")
-    return label
-end
-
-local function Toggle(parent, text, default, callback, order, key)
-    local frame = Create("Frame", {
-        BackgroundColor3 = Theme.Card,
-        Size = UDim2.new(1, 0, 0, 40),
-        LayoutOrder = order,
-    }, parent)
-    Corner(frame, 9)
-
-    Create("TextLabel", {
-        BackgroundTransparency = 1,
-        Position = UDim2.new(0, 13, 0, 0),
-        Size = UDim2.new(1, -92, 1, 0),
-        Font = Enum.Font.GothamMedium,
-        Text = text,
-        TextColor3 = Theme.Text,
-        TextSize = 12,
-        TextXAlignment = Enum.TextXAlignment.Left,
-    }, frame)
-
-    local sw = Create("TextButton", {
-        BackgroundColor3 = default and Theme.Accent or Color3.fromRGB(48, 52, 66),
-        Position = UDim2.new(1, -55, 0.5, -11),
-        Size = UDim2.new(0, 42, 0, 22),
-        Text = "",
-        AutoButtonColor = false,
-    }, frame)
-    Corner(sw, 11)
-    local knob = Create("Frame", {
-        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        Size = UDim2.new(0, 16, 0, 16),
-    }, sw)
-    Corner(knob, 8)
-
-    local state = default
-    local onPos = UDim2.new(1, -20, 0.5, -8)
-    local offPos = UDim2.new(0, 2, 0.5, -8)
-
-    local function refresh()
-        local c = state and Theme.Accent or Color3.fromRGB(48, 52, 66)
-        sw.BackgroundColor3 = c
-        sw:SetAttribute("BaseColor", c)
-        knob.Position = state and onPos or offPos
-    end
-    OnAccent(refresh)
-    refresh()
-    Hover(sw, Color3.fromRGB(72, 78, 98))
-
-    local function setState(newState, silent)
-        state = newState
-        refresh()
-        TweenService:Create(knob, TweenInfo.new(0.16, Enum.EasingStyle.Quad), {
-            Position = state and onPos or offPos,
-        }):Play()
-        Pcall(callback, state)
-        if not silent then Notify(text .. (state and "  → ON" or "  → OFF")) end
-    end
-
-    sw.MouseButton1Click:Connect(function() setState(not state, false) end)
-
-    local obj = {
-        get = function() return state end,
-        set = function(s) setState(s, true) end,
+  function hashBytes(bytes){
+    let h = 0x811c9dc5;
+    for(let i=0;i<bytes.length;i++){
+      h ^= (bytes[i] & 0xff);
+      h ^= (h << 5) & MASK; h >>>= 0;
+      h ^= h >>> 7;
+      h ^= (h << 3) & MASK; h >>>= 0;
+      h = (h + 0x9e3779b9) >>> 0;
     }
-    if key then toggles[key] = obj end
-    return obj
-end
+    return h >>> 0;
+  }
 
-local function Slider(parent, text, min, max, default, suffix, callback, order, precision)
-    local frame = Create("Frame", {
-        BackgroundColor3 = Theme.Card,
-        Size = UDim2.new(1, 0, 0, 64),
-        LayoutOrder = order,
-    }, parent)
-    Corner(frame, 9)
+  function xorshift(s){
+    s ^= (s << 13) & MASK; s >>>= 0;
+    s ^= s >>> 17;
+    s ^= (s << 5) & MASK; s >>>= 0;
+    return s >>> 0;
+  }
 
-    Create("TextLabel", {
-        BackgroundTransparency = 1,
-        Position = UDim2.new(0, 13, 0, 7),
-        Size = UDim2.new(0, 230, 0, 20),
-        Font = Enum.Font.GothamMedium,
-        Text = text,
-        TextColor3 = Theme.Text,
-        TextSize = 12,
-        TextXAlignment = Enum.TextXAlignment.Left,
-    }, frame)
+  function toB64(bytes){
+    let str = "";
+    for(let i=0;i<bytes.length;i++) str += String.fromCharCode(bytes[i]);
+    return btoa(str);
+  }
 
-    local valueLabel = Create("TextLabel", {
-        BackgroundTransparency = 1,
-        Position = UDim2.new(1, -110, 0, 7),
-        Size = UDim2.new(0, 95, 0, 20),
-        Font = Enum.Font.GothamBold,
-        Text = "",
-        TextColor3 = Theme.Accent,
-        TextSize = 12,
-        TextXAlignment = Enum.TextXAlignment.Right,
-    }, frame)
-    BindAccent(valueLabel, "TextColor3")
+  function fromB64(text){
+    const raw = atob(String(text).replace(/\s/g,""));
+    const out = new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
 
-    local bar = Create("Frame", {
-        BackgroundColor3 = Color3.fromRGB(48, 52, 66),
-        Position = UDim2.new(0, 13, 0, 43),
-        Size = UDim2.new(1, -26, 0, 6),
-    }, frame)
-    Corner(bar, 3)
+  function cleanPass(p){
+    return String(p||"").replace(/[^A-Za-z0-9_-]/g,"");
+  }
 
-    local fill = Create("Frame", {
-        BackgroundColor3 = Theme.Accent,
-        Size = UDim2.new(0, 0, 1, 0),
-    }, bar)
-    Corner(fill, 3)
-    BindAccent(fill, "BackgroundColor3")
-
-    local knob = Create("TextButton", {
-        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Size = UDim2.new(0, 14, 0, 14),
-        Text = "",
-        AutoButtonColor = false,
-    }, bar)
-    Corner(knob, 7)
-
-    local value = default
-    local dragging = false
-
-    local function round(v)
-        if precision then
-            local m = 10 ^ precision
-            return math.floor(v * m + 0.5) / m
-        end
-        return math.floor(v + 0.5)
-    end
-
-    local function apply(perc)
-        perc = math.clamp(perc, 0, 1)
-        value = round(min + (max - min) * perc)
-        fill.Size = UDim2.new(perc, 0, 1, 0)
-        knob.Position = UDim2.new(perc, 0, 0.5, 0)
-        if precision then
-            valueLabel.Text = string.format("%." .. precision .. "f", value) .. (suffix or "")
-        else
-            valueLabel.Text = tostring(value) .. (suffix or "")
-        end
-        Pcall(callback, value)
-    end
-
-    local function fromMouse()
-        local sx = bar.AbsoluteSize.X
-        if sx > 0 then apply((Mouse.X - bar.AbsolutePosition.X) / sx) end
-    end
-
-    bar.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 then
-            dragging = true
-            fromMouse()
-        end
-    end)
-    knob.MouseButton1Down:Connect(function() dragging = true end)
-    UserInputService.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = false
-        end
-    end)
-    Mouse.Move:Connect(function()
-        if dragging then fromMouse() end
-    end)
-
-    apply((default - min) / (max - min))
-    return {
-        get = function() return value end,
-        set = function(v)
-            local span = max - min
-            if span ~= 0 then apply((v - min) / span) end
-        end,
+  function encryptSource(source, password){
+    const plain = encoder.encode(source);
+    const salt = crypto.getRandomValues(new Uint8Array(8));
+    const check = hashBytes(plain);
+    let state = hashBytes([...encoder.encode(password), ...salt]);
+    const data = new Uint8Array(14 + plain.length);
+    data[0] = 1;
+    data.set(salt, 1);
+    for(let i=0;i<4;i++) data[10+i] = (check >>> (i*8)) & 0xff;
+    for(let i=0;i<plain.length;i++){
+      state = xorshift(state);
+      data[14+i] = (plain[i] ^ (state & 0xff)) & 0xff;
     }
-end
+    return toB64(data);
+  }
 
-local function ActionButton(parent, text, callback, order, danger)
-    local btn = Create("TextButton", {
-        BackgroundColor3 = danger and Theme.Danger or Theme.Accent,
-        Size = UDim2.new(1, 0, 0, 36),
-        Font = Enum.Font.GothamBold,
-        Text = text,
-        TextColor3 = danger and Color3.fromRGB(255, 255, 255) or Theme.BG,
-        TextSize = 12,
-        LayoutOrder = order,
-        AutoButtonColor = false,
-    }, parent)
-    Corner(btn, 9)
-    if not danger then BindAccent(btn, "BackgroundColor3") end
-    btn:SetAttribute("BaseColor", btn.BackgroundColor3)
-    Hover(btn, danger and Color3.fromRGB(255, 110, 132) or Color3.fromRGB(120, 255, 205))
-    btn.MouseButton1Click:Connect(function() Pcall(callback) end)
-    return btn
-end
-
-local function TextBox(parent, placeholder, order, height)
-    local tb = Create("TextBox", {
-        BackgroundColor3 = Theme.Card,
-        Size = UDim2.new(1, 0, 0, height or 38),
-        Font = Enum.Font.GothamMedium,
-        PlaceholderText = placeholder,
-        Text = "",
-        TextColor3 = Theme.Text,
-        PlaceholderColor3 = Theme.Muted,
-        TextSize = 12,
-        LayoutOrder = order,
-        ClearTextOnFocus = false,
-    }, parent)
-    Corner(tb, 9)
-    Create("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 10) }, tb)
-    return tb
-end
-
-local function ListFrame(parent, height, order)
-    local f = Create("ScrollingFrame", {
-        BackgroundColor3 = Color3.fromRGB(14, 16, 22),
-        Size = UDim2.new(1, 0, 0, height),
-        LayoutOrder = order,
-        ScrollBarThickness = 3,
-        BorderSizePixel = 0,
-        CanvasSize = UDim2.new(0, 0, 0, 0),
-    }, parent)
-    Corner(f, 9)
-    Stroke(f, Color3.fromRGB(40, 44, 58), 1)
-    local layout = Create("UIListLayout", {
-        SortOrder = Enum.SortOrder.LayoutOrder,
-        Padding = UDim.new(0, 5),
-    }, f)
-    Create("UIPadding", {
-        PaddingLeft = UDim.new(0, 8),
-        PaddingRight = UDim.new(0, 8),
-        PaddingTop = UDim.new(0, 8),
-        PaddingBottom = UDim.new(0, 8),
-    }, f)
-    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        f.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 16)
-    end)
-    return f
-end
-
-local function InfoLabel(parent, text, order)
-    return Create("TextLabel", {
-        BackgroundTransparency = 1,
-        Size = UDim2.new(1, 0, 0, 30),
-        Font = Enum.Font.GothamMedium,
-        Text = "  " .. text,
-        TextColor3 = Theme.Muted,
-        TextSize = 10,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        LayoutOrder = order,
-    }, parent)
-end
-
--- =====================================================================
--- ABAS
--- =====================================================================
-local TabCombat = MakeTab("Combat", "◈", 1)
-local TabMove = MakeTab("Move", "➤", 2)
-local TabVisual = MakeTab("Visual", "◉", 3)
-local TabGraphics = MakeTab("Graphics", "▤", 4)
-local TabTeleport = MakeTab("Teleport", "⌖", 5)
-local TabPaste = MakeTab("Pastebin", "⌘", 6)
-local TabSettings = MakeTab("Settings", "⚙", 7)
-
--- =====================================================================
--- DESENHOS
--- =====================================================================
-local DrawingAPI = (typeof(Drawing) ~= nil) and Drawing or nil
-local function NewDraw(class)
-    if not DrawingAPI then return nil end
-    local ok, obj = pcall(function() return DrawingAPI.new(class) end)
-    if ok and obj then return obj end
-    return nil
-end
-local function SetDraw(obj, props)
-    if not obj then return end
-    for k, v in pairs(props) do
-        Pcall(function() obj[k] = v end)
-    end
-end
-local function HideDraw(obj)
-    SetDraw(obj, { Visible = false })
-end
-
-local fovCircle = NewDraw("Circle")
-SetDraw(fovCircle, { Thickness = 1.5, NumSides = 64, Filled = false, Transparency = 0.6, Visible = false })
-local crosshair = NewDraw("Text")
-SetDraw(crosshair, { Text = "+", Size = 20, Transparency = 0.85, Visible = false, Outline = true, OutlineColor = Color3.new(0, 0, 0) })
-
-local espCache = {}
-local function GetESP(player)
-    local e = espCache[player]
-    if e then return e end
-    e = {
-        box = NewDraw("Box"), tracer = NewDraw("Line"), name = NewDraw("Text"),
-        hpBg = NewDraw("Box"), hp = NewDraw("Box"), dist = NewDraw("Text"),
+  function decryptBlob(blob, password){
+    const data = fromB64(blob);
+    if(data.length < 14 || data[0] !== 1) throw new Error("blob inválido");
+    const salt = data.slice(1,9);
+    let expected = 0;
+    for(let i=3;i>=0;i--) expected = expected*256 + data[10+i];
+    let state = hashBytes([...encoder.encode(password), ...salt]);
+    const out = new Uint8Array(data.length-14);
+    for(let i=0;i<out.length;i++){
+      state = xorshift(state);
+      out[i] = (data[14+i] ^ (state & 0xff)) & 0xff;
     }
-    espCache[player] = e
-    return e
-end
-local function HideESP(player)
-    local e = espCache[player]
-    if not e then return end
-    for _, d in pairs(e) do HideDraw(d) end
-end
-local function ClearESP(player)
-    local e = espCache[player]
-    if not e then return end
-    for _, d in pairs(e) do
-        if d then Pcall(function() d:Remove() end) end
-    end
-    espCache[player] = nil
-end
-Players.PlayerRemoving:Connect(ClearESP)
+    if(hashBytes(out) !== expected) throw new Error("senha incorreta ou blob alterado");
+    return decoder.decode(out);
+  }
 
-local function IsEnemy(player)
-    if not G.TeamCheck then return true end
-    local a, b = player.Team, LocalPlayer.Team
-    if a == nil and b == nil then return true end
-    return a ~= b
-end
+  function buildLoader(blob, password){
+    return `-- Sky Cipher Loader · gerado no GitHub Pages
+-- cole este código no pastebin e execute no Roblox
+local BLOB = "${blob}"
+local PASSWORD = "${password}"
 
-local function GetClosestTarget(maxDist)
-    local closest, shortest = nil, maxDist or math.huge
-    local mp = UserInputService:GetMouseLocation()
-    for _, player in ipairs(Players:GetPlayers()) do
-        if player ~= LocalPlayer and player.Character and IsEnemy(player) then
-            local root = player.Character:FindFirstChild("HumanoidRootPart")
-            local hum = player.Character:FindFirstChildOfClass("Humanoid")
-            if root and hum and hum.Health > 0 then
-                local sp, on = Camera:WorldToViewportPoint(root.Position)
-                if on then
-                    local d = (Vector2.new(sp.X, sp.Y) - mp).Magnitude
-                    if d < shortest then shortest = d; closest = root end
-                end
+local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local decodeTable = {}
+for i = 1, #B64 do decodeTable[string.sub(B64, i, i)] = i - 1 end
+
+local function FromBase64(s)
+    s = string.gsub(s, "%s", "")
+    s = string.gsub(s, "=", "")
+    local out, buf, bits = {}, 0, 0
+    for i = 1, #s do
+        local v = decodeTable[string.sub(s, i, i)]
+        if v then
+            buf = buf * 64 + v
+            bits += 6
+            if bits >= 8 then
+                bits -= 8
+                out[#out + 1] = string.char(math.floor(buf / (2 ^ bits)) % 256)
+                buf = buf % (2 ^ bits)
             end
         end
     end
-    return closest, shortest
+    return table.concat(out)
 end
 
-local clickGen = 0
-local function StartClickLoop()
-    clickGen += 1
-    local gen = clickGen
-    task.spawn(function()
-        while gen == clickGen and (G.AutoClick or G.KillAura) do
-            if typeof(mouse1click) == "function" then Pcall(mouse1click) end
-            task.wait(1 / math.max(G.ClickSpeed, 1))
-        end
-    end)
-end
-
-local function SafeTeleport(cframe)
-    local char = LocalPlayer.Character
-    local root = char and char:FindFirstChild("HumanoidRootPart")
-    if not root then return end
-    local was = G.Noclipping
-    G.Noclipping = true
-    root.CFrame = cframe
-    task.wait(0.08)
-    G.Noclipping = was
-end
-
-local function FormatCoords(p)
-    return math.floor(p.X) .. ", " .. math.floor(p.Y) .. ", " .. math.floor(p.Z)
-end
-
--- =====================================================================
--- SISTEMA DE GRÁFICOS / FPS
--- =====================================================================
-local gfxBackup = {}
-local effectBackup, lightBackup = {}, {}
-local textureBackup, decalBackup, hudBackup = {}, {}, {}
-local gfxWatch = {}
-local qualityNow = "Automática"
-local gfxInfoLabel = nil
-local qualitySlider, densitySlider, capSlider = nil, nil, nil
-local RefreshGfxLabel
-RefreshGfxLabel = function()
-    if not gfxInfoLabel then return end
-    local density = Pcall(function() return workspace.Terrain.MaxRenderPixelDensity end)
-    gfxInfoLabel.Text = "  qualidade: " .. qualityNow .. "   •   pixel density: " .. tostring(density or "?")
-end
-
-local function CaptureGfx()
-    if gfxBackup.captured then return end
-    gfxBackup.captured = true
-    Pcall(function() gfxBackup.QualityLevel = settings().Rendering.QualityLevel end)
-    Pcall(function()
-        local t = workspace.Terrain
-        gfxBackup.Density = t.MaxRenderPixelDensity
-        gfxBackup.WaterReflectance = t.WaterReflectance
-        gfxBackup.WaterTransparency = t.WaterTransparency
-        gfxBackup.WaterWaveSize = t.WaterWaveSize
-        gfxBackup.WaterWaveSpeed = t.WaterWaveSpeed
-    end)
-    Pcall(function()
-        gfxBackup.GlobalShadows = Lighting.GlobalShadows
-        gfxBackup.Shadows = Lighting.Shadows
-        gfxBackup.Diffuse = Lighting.EnvironmentDiffuseScale
-        gfxBackup.Specular = Lighting.EnvironmentSpecularScale
-    end)
-    Pcall(function() gfxBackup.FOV = Camera.FieldOfView end)
-end
-
-local function SetQuality(level)
-    CaptureGfx()
-    Pcall(function()
-        local rs = settings().Rendering
-        if level == 0 then
-            if gfxBackup.QualityLevel ~= nil then rs.QualityLevel = gfxBackup.QualityLevel end
-            qualityNow = "original"
-        else
-            local ok = pcall(function() rs.QualityLevel = level end)
-            if not ok then
-                local en = Enum.QualityLevel["Level" .. string.format("%02d", level)]
-                if en then rs.QualityLevel = en end
-            end
-            qualityNow = "level " .. tostring(level)
-        end
-    end)
-    G.RenderQuality = level
-    Pcall(RefreshGfxLabel)
-end
-
-local function SetDensity(value)
-    CaptureGfx()
-    Pcall(function() workspace.Terrain.MaxRenderPixelDensity = value end)
-    Pcall(RefreshGfxLabel)
-end
-
-local function ApplyShadows(on)
-    CaptureGfx()
-    Pcall(function()
-        Lighting.GlobalShadows = on and gfxBackup.GlobalShadows or false
-        Lighting.Shadows = on and gfxBackup.Shadows or false
-        Lighting.EnvironmentDiffuseScale = on and gfxBackup.Diffuse or 0
-        Lighting.EnvironmentSpecularScale = on and gfxBackup.Specular or 0
-    end)
-    G.GfxShadows = on
-end
-
-local function ApplyWater(lite)
-    CaptureGfx()
-    Pcall(function()
-        local t = workspace.Terrain
-        if lite then
-            t.WaterReflectance = 0
-            t.WaterTransparency = 1
-            t.WaterWaveSize = 0
-            t.WaterWaveSpeed = 0
-        else
-            t.WaterReflectance = gfxBackup.WaterReflectance
-            t.WaterTransparency = gfxBackup.WaterTransparency
-            t.WaterWaveSize = gfxBackup.WaterWaveSize
-            t.WaterWaveSpeed = gfxBackup.WaterWaveSpeed
-        end
-    end)
-    G.GfxWaterLite = lite
-end
-
-local function ApplyFpsCap(n)
-    G.FpsCap = n
-    if typeof(setfpscap) == "function" then
-        Pcall(setfpscap, n <= 0 and 999 or n)
+local function HashBytes(bytes)
+    local h = 0x811c9dc5
+    for i = 1, #bytes do
+        h = bit32.bxor(h, string.byte(bytes, i))
+        h = bit32.bxor(h, bit32.lshift(h, 5))
+        h = bit32.bxor(h, bit32.rshift(h, 7))
+        h = bit32.bxor(h, bit32.lshift(h, 3))
+        h = (h + 0x9e3779b9) % 4294967296
     end
+    return h
 end
 
-local function ApplyClassToggle(kinds, on, backup, watchKey)
-    for _, inst in ipairs(workspace:GetDescendants()) do
-        if table.find(kinds, inst.ClassName) then
-            if on then
-                local b = backup[inst]
-                if b then
-                    Pcall(function() inst.Enabled = b.Enabled end)
-                    backup[inst] = nil
-                end
-            else
-                if backup[inst] == nil then backup[inst] = { Enabled = inst.Enabled } end
-                Pcall(function() inst.Enabled = false end)
-            end
-        end
-    end
-    if not on and not gfxWatch[watchKey] then
-        gfxWatch[watchKey] = workspace.DescendantAdded:Connect(function(inst)
-            if table.find(kinds, inst.ClassName) then
-                if backup[inst] == nil then backup[inst] = { Enabled = inst.Enabled } end
-                Pcall(function() inst.Enabled = false end)
-            end
-        end)
-    elseif on and gfxWatch[watchKey] then
-        gfxWatch[watchKey]:Disconnect()
-        gfxWatch[watchKey] = nil
-    end
+local function Xorshift(s)
+    s = bit32.bxor(s, bit32.lshift(s, 13))
+    s = bit32.bxor(s, bit32.rshift(s, 17))
+    s = bit32.bxor(s, bit32.lshift(s, 5))
+    return s
 end
 
-local effectKinds = { "ParticleEmitter", "Trail", "Beam", "Smoke", "Fire", "Sparkles" }
-local lightKinds = { "PointLight", "SpotLight", "SurfaceLight" }
-
-local function ApplyTextures(on)
-    for _, inst in ipairs(workspace:GetDescendants()) do
-        if inst:IsA("MeshPart") or inst:IsA("SpecialMesh") or inst:IsA("Texture") or inst:IsA("Decal") then
-            if on then
-                local tex = textureBackup[inst]
-                if tex then
-                    Pcall(function() inst.Texture = tex end)
-                    textureBackup[inst] = nil
-                end
-            else
-                if textureBackup[inst] == nil then textureBackup[inst] = inst.Texture end
-                Pcall(function() inst.Texture = "" end)
-            end
-        end
-    end
-    G.GfxTextures = on
+local data = FromBase64(BLOB)
+assert(#data >= 14 and string.byte(data, 1) == 1, "blob inválido")
+local salt = string.sub(data, 2, 9)
+local expected = 0
+for i = 4, 1, -1 do
+    expected = expected * 256 + string.byte(data, 10 + i - 1)
 end
 
-local function ApplyDecals(on)
-    for _, inst in ipairs(workspace:GetDescendants()) do
-        if inst:IsA("Decal") then
-            if on then
-                local t = decalBackup[inst]
-                if t then
-                    Pcall(function() inst.Transparency = t end)
-                    decalBackup[inst] = nil
-                end
-            else
-                if decalBackup[inst] == nil then decalBackup[inst] = inst.Transparency end
-                Pcall(function() inst.Transparency = 1 end)
-            end
-        end
-    end
-    G.GfxDecals = on
+local state = HashBytes(PASSWORD .. salt)
+local out = {}
+for i = 15, #data do
+    state = Xorshift(state)
+    out[#out + 1] = string.char(bit32.bxor(string.byte(data, i), bit32.band(state, 0xFF)))
 end
 
-local function ApplyHud(on)
-    for _, gui in ipairs(LocalPlayer.PlayerGui:GetChildren()) do
-        if gui:IsA("ScreenGui") and gui ~= ScreenGui then
-            if on then
-                local v = hudBackup[gui]
-                if v ~= nil then
-                    Pcall(function() gui.Enabled = v end)
-                    hudBackup[gui] = nil
-                end
-            else
-                if hudBackup[gui] == nil then hudBackup[gui] = gui.Enabled end
-                Pcall(function() gui.Enabled = false end)
-            end
-        end
-    end
-    G.GfxHud = on
-end
+local source = table.concat(out)
+assert(HashBytes(source) == expected, "senha incorreta ou blob alterado")
+loadstring(source)()
+`;
+  }
 
-local function Apply3D(on)
-    Pcall(function() RunService:Set3dRenderingEnabled(on) end)
-    G.Gfx3D = on
-end
+  function setStatus(el, msg, ok){
+    el.textContent = msg;
+    el.className = "status " + (ok ? "ok" : "err");
+  }
 
-local presets = {
-    Ultra = { q = 10, d = 20, sh = true, ef = true, li = true, wa = false, te = true, de = true, hu = true, cap = 0 },
-    Medio = { q = 6, d = 2, sh = false, ef = true, li = true, wa = true, te = true, de = true, hu = true, cap = 60 },
-    Baixo = { q = 3, d = 0.5, sh = false, ef = false, li = false, wa = true, te = true, de = false, hu = true, cap = 60 },
-    Turbo = { q = 1, d = 0.05, sh = false, ef = false, li = false, wa = true, te = false, de = false, hu = false, cap = 0 },
-}
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).catch(()=>fallbackCopy(text));
+    }else fallbackCopy(text);
+  }
+  function fallbackCopy(text){
+    const ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+  }
 
-local function ApplyPreset(name)
-    local p = presets[name]
-    if not p then return end
-    SetQuality(p.q)
-    if qualitySlider then qualitySlider.set(p.q) end
-    SetDensity(p.d)
-    if densitySlider then densitySlider.set(p.d) end
-    ApplyFpsCap(p.cap)
-    if capSlider then capSlider.set(p.cap) end
-    toggles.gfxShadows.set(p.sh)
-    toggles.gfxEffects.set(p.ef)
-    toggles.gfxLights.set(p.li)
-    toggles.gfxWater.set(p.wa)
-    toggles.gfxTextures.set(p.te)
-    toggles.gfxDecals.set(p.de)
-    toggles.gfxHud.set(p.hu)
-    Notify("Preset " .. name .. " aplicado.")
-end
+  const SRC_KEY = "skycipher_history";
+  function loadHistory(){
+    try{ return JSON.parse(localStorage.getItem(SRC_KEY) || "[]"); }
+    catch(e){ return []; }
+  }
+  function saveHistoryAll(list){
+    localStorage.setItem(SRC_KEY, JSON.stringify(list));
+    renderHistory();
+  }
+  function renderHistory(){
+    const list = loadHistory();
+    const host = $("historyList");
+    if(!list.length){ host.innerHTML = '<div class="empty">nenhum salvamento ainda.</div>'; return; }
+    host.innerHTML = "";
+    list.forEach((item, idx) => {
+      const row = document.createElement("div");
+      row.className = "history-item";
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = item.name;
+      const date = document.createElement("div");
+      date.className = "date";
+      date.textContent = item.date;
+      const load = document.createElement("button");
+      load.className = "ghost sm"; load.textContent = "carregar";
+      load.onclick = () => {
+        $("blobOut").textContent = item.blob;
+        $("loaderOut").textContent = buildLoader(item.blob, item.pass);
+        $("password").value = item.pass;
+        $("checkPass").value = item.pass;
+        showTab("blob");
+      };
+      const cp = document.createElement("button");
+      cp.className = "ghost sm"; cp.textContent = "copiar loader";
+      cp.onclick = () => copyText(buildLoader(item.blob, item.pass));
+      const del = document.createElement("button");
+      del.className = "red sm"; del.textContent = "x";
+      del.onclick = () => {
+        const all = loadHistory(); all.splice(idx,1); saveHistoryAll(all);
+      };
+      row.append(name, date, load, cp, del);
+      host.appendChild(row);
+    });
+  }
 
-local function RestoreGraphics()
-    SetQuality(0)
-    if qualitySlider then qualitySlider.set(0) end
-    SetDensity(20)
-    if densitySlider then densitySlider.set(20) end
-    ApplyFpsCap(0)
-    if capSlider then capSlider.set(0) end
-    toggles.gfxShadows.set(true)
-    toggles.gfxEffects.set(true)
-    toggles.gfxLights.set(true)
-    toggles.gfxWater.set(false)
-    toggles.gfxTextures.set(true)
-    toggles.gfxDecals.set(true)
-    toggles.gfxHud.set(true)
-    toggles.gfxRender3D.set(true)
-    toggles.gfxAutoFps.set(false)
-    Pcall(function() collectgarbage("collect") end)
-    Notify("Gráficos restaurados ao original.")
-end
+  function showTab(name){
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    $("p-" + name).classList.add("active");
+  }
 
--- =====================================================================
--- ABA COMBAT
--- =====================================================================
-Section(TabCombat, "M I R A  /  A I M B O T", 1)
-Toggle(TabCombat, "Aimbot normal (snap)", false, function(state) G.AimbotEnabled = state end, 2)
-Toggle(TabCombat, "Aimbot legit (suave)", false, function(state) G.LegitAimbot = state end, 3)
-Slider(TabCombat, "FOV do aimbot", 50, 400, G.AimbotFOV, " px", function(v) G.AimbotFOV = v end, 4)
-Slider(TabCombat, "Suavidade (legit)", 0.02, 1, G.AimbotSmoothness, "", function(v) G.AimbotSmoothness = v end, 5, 2)
-Toggle(TabCombat, "Trigger bot", false, function(state) G.TriggerBot = state end, 6)
-Toggle(TabCombat, "Kill aura", false, function(state) G.KillAura = state; StartClickLoop() end, 7)
-Toggle(TabCombat, "Auto clicker", false, function(state) G.AutoClick = state; StartClickLoop() end, 8)
-Slider(TabCombat, "CPS do auto click", 1, 30, G.ClickSpeed, " cps", function(v) G.ClickSpeed = v end, 9)
-Section(TabCombat, "C O R P O  /  S O B R E V I V Ê N C I A", 10)
-Toggle(TabCombat, "Hitbox expandida", false, function(state) G.HitboxEnabled = state end, 11)
-Slider(TabCombat, "Tamanho da hitbox", 2, 25, G.HitboxSize, "", function(v) G.HitboxSize = v end, 12)
-Toggle(TabCombat, "God mode (vida travada)", false, function(state) G.GodMode = state end, 13)
-Toggle(TabCombat, "Infinite jump", false, function(state) G.InfiniteJump = state end, 14)
+  function updateSourceInfo(){
+    const v = $("source").value;
+    $("srcInfo").textContent = v.length + " caracteres · " + (v.split("\n").length) + " linhas";
+  }
 
--- =====================================================================
--- ABA MOVE  (fly com tipos, spin, velocidade livre)
--- =====================================================================
-Section(TabMove, "F L Y", 1)
-Toggle(TabMove, "Fly ativado", false, function(state) G.FlyEnabled = state end, 2)
+  let lastBlob = "";
+  let lastPass = "";
 
-local flyModeNames = { "Velocity", "CFrame", "Gyro" }
-local flyModeBtn = ActionButton(TabMove, "Tipo de fly: Velocity (1/3)", function()
-    G.FlyMode = G.FlyMode % 3 + 1
-    flyModeBtn.Text = "Tipo de fly: " .. flyModeNames[G.FlyMode] .. " (" .. G.FlyMode .. "/3)"
-    Notify("Fly mode: " .. flyModeNames[G.FlyMode])
-end, 3)
+  $("source").addEventListener("input", updateSourceInfo);
+  updateSourceInfo();
 
-Slider(TabMove, "Velocidade do fly", 20, 500, G.FlySpeed, " studs/s", function(v) G.FlySpeed = v end, 4)
-InfoLabel(TabMove, "WASD move · espaço sobe · ctrl/C desce. CFrame ignora colisão.", 5)
+  $("file").addEventListener("change", e => {
+    const f = e.target.files[0];
+    if(!f) return;
+    const r = new FileReader();
+    r.onload = () => { $("source").value = String(r.result); updateSourceInfo(); };
+    r.readAsText(f);
+  });
 
-Section(TabMove, "S P I N", 6)
-Toggle(TabMove, "Spin (girar personagem)", false, function(state) G.SpinEnabled = state end, 7)
-Slider(TabMove, "Velocidade do spin", 1, 180, G.SpinSpeed, " °/s", function(v) G.SpinSpeed = v end, 8)
+  const dz = $("source");
+  dz.addEventListener("dragover", e => e.preventDefault());
+  dz.addEventListener("drop", e => {
+    e.preventDefault();
+    const f = e.dataTransfer.files[0];
+    if(!f) return;
+    const r = new FileReader();
+    r.onload = () => { dz.value = String(r.result); updateSourceInfo(); };
+    r.readAsText(f);
+  });
 
-Section(TabMove, "V E L O C I D A D E", 9)
-local speedSlider = Slider(TabMove, "Walk speed", 8, 2000, G.WalkSpeed, "", function(v) G.WalkSpeed = v end, 10)
-Toggle(TabMove, "Speed custom", false, function(state) G.SpeedEnabled = state end, 11, "speedCustom")
-local speedInput = TextBox(TabMove, "Velocidade ilimitada (ex.: 5000)", 12)
-ActionButton(TabMove, "Aplicar velocidade digitada", function()
-    local n = tonumber(speedInput.Text)
-    if not n then Notify("Digite um número válido."); return end
-    n = math.clamp(n, 1, 1e6)
-    G.WalkSpeed = n
-    speedSlider.set(n)
-    toggles.speedCustom.set(true)
-    Notify("Velocidade: " .. tostring(n))
-end, 13)
+  $("compactBtn").onclick = () => {
+    const src = $("source").value;
+    const compacted = src.split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(l => l.length && !l.startsWith("--"))
+      .join("\n");
+    $("source").value = compacted;
+    updateSourceInfo();
+  };
 
-Section(TabMove, "O U T R O S", 14)
-Toggle(TabMove, "Noclip físico", false, function(state) G.Noclipping = state end, 15)
-Toggle(TabMove, "Jump power custom", false, function(state) G.JumpEnabled = state end, 16)
-Slider(TabMove, "Jump power", 20, 300, G.JumpPower, "", function(v) G.JumpPower = v end, 17)
-Toggle(TabMove, "Infinite jump", false, function(state) G.InfiniteJump = state end, 18)
-Toggle(TabMove, "Auto respawn", false, function(state) G.AutoRespawn = state end, 19)
+  $("clearBtn").onclick = () => { $("source").value = ""; updateSourceInfo(); };
 
--- =====================================================================
--- ABA VISUAL
--- =====================================================================
-Section(TabVisual, "E S P", 1)
-Toggle(TabVisual, "ESP master", false, function(state) G.ESPMaster = state end, 2)
-Toggle(TabVisual, "Caixas", true, function(state) G.ESPBoxes = state end, 3)
-Toggle(TabVisual, "Tracers", true, function(state) G.ESPTracers = state end, 4)
-Toggle(TabVisual, "Nomes + vida", true, function(state) G.ESPNames = state end, 5)
-Toggle(TabVisual, "Barra de vida", true, function(state) G.ESPHealth = state end, 6)
-Toggle(TabVisual, "Distância", true, function(state) G.ESPDistance = state end, 7)
-Toggle(TabVisual, "Team check", true, function(state) G.TeamCheck = state end, 8)
-Section(TabVisual, "T E L A", 9)
-Toggle(TabVisual, "Crosshair", false, function(state) G.Crosshair = state end, 10)
-Toggle(TabVisual, "Fullbright", false, function(state) ApplyFullbright(state) end, 11)
-InfoLabel(TabVisual, "controles de qualidade e FPS ficam na aba Graphics.", 12)
+  $("genPass").onclick = () => {
+    const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    const arr = crypto.getRandomValues(new Uint8Array(16));
+    let out = "";
+    for(let i=0;i<arr.length;i++) out += abc[arr[i] % abc.length];
+    $("password").value = out;
+  };
 
--- =====================================================================
--- ABA GRAPHICS
--- =====================================================================
-Section(TabGraphics, "G R Á F I C O   D E   F P S  (10s)", 1)
-local graphCard = Create("Frame", {
-    BackgroundColor3 = Theme.Card,
-    Size = UDim2.new(1, 0, 0, 96),
-    LayoutOrder = 2,
-}, TabGraphics)
-Corner(graphCard, 9)
-local fpsBig = Create("TextLabel", {
-    BackgroundTransparency = 1,
-    Position = UDim2.new(0, 12, 0, 8),
-    Size = UDim2.new(1, -24, 0, 22),
-    Font = Enum.Font.GothamBold,
-    Text = "FPS --  •  média --",
-    TextColor3 = Theme.Accent,
-    TextSize = 14,
-    TextXAlignment = Enum.TextXAlignment.Left,
-}, graphCard)
-BindAccent(fpsBig, "TextColor3")
-local graphHolder = Create("Frame", {
-    BackgroundTransparency = 1,
-    Position = UDim2.new(0, 12, 0, 40),
-    Size = UDim2.new(1, -24, 0, 44),
-}, graphCard)
-Create("UIListLayout", {
-    FillDirection = Enum.FillDirection.Horizontal,
-    SortOrder = Enum.SortOrder.LayoutOrder,
-    Padding = UDim.new(0, 2),
-    VerticalAlignment = Enum.VerticalAlignment.Bottom,
-}, graphHolder)
-local bars = {}
-for i = 1, 44 do
-    local bar = Create("Frame", {
-        BackgroundColor3 = Theme.Accent,
-        Size = UDim2.new(1 / 44, -2, 0, 2),
-        LayoutOrder = i,
-    }, graphHolder)
-    Corner(bar, 1)
-    bars[i] = bar
-end
-
-Section(TabGraphics, "P R E S E T S", 3)
-local presetHolder = Create("Frame", {
-    BackgroundTransparency = 1,
-    Size = UDim2.new(1, 0, 0, 38),
-    LayoutOrder = 4,
-}, TabGraphics)
-Create("UIListLayout", {
-    FillDirection = Enum.FillDirection.Horizontal,
-    SortOrder = Enum.SortOrder.LayoutOrder,
-    Padding = UDim.new(0, 6),
-}, presetHolder)
-for i, name in ipairs({ "Ultra", "Medio", "Baixo", "Turbo" }) do
-    local b = Create("TextButton", {
-        BackgroundColor3 = Theme.Card,
-        Size = UDim2.new(0, 90, 0, 34),
-        Font = Enum.Font.GothamBold,
-        Text = name,
-        TextColor3 = Theme.Text,
-        TextSize = 11,
-        LayoutOrder = i,
-        AutoButtonColor = false,
-    }, presetHolder)
-    Corner(b, 8)
-    b:SetAttribute("BaseColor", Theme.Card)
-    Hover(b, Color3.fromRGB(38, 42, 56))
-    b.MouseButton1Click:Connect(function() ApplyPreset(name) end)
-end
-
-Section(TabGraphics, "Q U A L I D A D E", 5)
-qualitySlider = Slider(TabGraphics, "Quality level (0 = original)", 0, 10, 0, "", function(v) SetQuality(v) end, 6)
-local initialDensity = Pcall(function() return workspace.Terrain.MaxRenderPixelDensity end) or 20
-densitySlider = Slider(TabGraphics, "Pixel density do terreno", 0, 20, initialDensity, "", function(v) SetDensity(v) end, 7, 2)
-capSlider = Slider(TabGraphics, "FPS cap (0 = livre)", 0, 240, 0, " fps", function(v) ApplyFpsCap(v) end, 8)
-
-Section(TabGraphics, "O P T I M I Z A Ç Õ E S", 9)
-Toggle(TabGraphics, "Sombras e reflexos de ambiente", true, function(state) ApplyShadows(state) end, 10, "gfxShadows")
-Toggle(TabGraphics, "Partículas / trails / fogo", true, function(state) ApplyClassToggle(effectKinds, state, effectBackup, "effects") end, 11, "gfxEffects")
-Toggle(TabGraphics, "Luzes dinâmicas", true, function(state) ApplyClassToggle(lightKinds, state, lightBackup, "lights") end, 12, "gfxLights")
-Toggle(TabGraphics, "Água leve (sem reflexo/onda)", false, function(state) ApplyWater(state) end, 13, "gfxWater")
-Toggle(TabGraphics, "Texturas do mundo", true, function(state) ApplyTextures(state) end, 14, "gfxTextures")
-Toggle(TabGraphics, "Decals", true, function(state) ApplyDecals(state) end, 15, "gfxDecals")
-Toggle(TabGraphics, "HUD do jogo", true, function(state) ApplyHud(state) end, 16, "gfxHud")
-Toggle(TabGraphics, "Renderização 3D", true, function(state) Apply3D(state) end, 17, "gfxRender3D")
-Toggle(TabGraphics, "Auto-FPS (dinâmico)", false, function(state) G.AutoFpsBoost = state end, 18, "gfxAutoFps")
-InfoLabel(TabGraphics, "Auto-FPS ajusta a qualidade a cada 2s conforme o FPS atual.", 19)
-gfxInfoLabel = InfoLabel(TabGraphics, "", 20)
-Pcall(RefreshGfxLabel)
-ActionButton(TabGraphics, "Restaurar gráficos originais", RestoreGraphics, 21)
-ActionButton(TabGraphics, "Limpar memória (GC)", function()
-    Pcall(function() collectgarbage("collect") end)
-    Notify("Memória limpa.")
-end, 22)
-
--- =====================================================================
--- ABA TELEPORT  (posições com coordenada + copiar info)
--- =====================================================================
-Section(TabTeleport, "P O S I Ç Õ E S  S A L V A S", 1)
-local posNameBox = TextBox(TabTeleport, "Nome da posição...", 2)
-
-local function SavePosition()
-    local name = posNameBox.Text
-    local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-    if name == "" or not root then return end
-    savedPositions[name] = {
-        cframe = root.CFrame,
-        coords = root.Position,
-        savedAt = os.date("%H:%M:%S"),
-        place = game.PlaceId,
-        player = LocalPlayer.Name,
+  $("encryptBtn").onclick = () => {
+    const src = $("source").value;
+    const pass = cleanPass($("password").value);
+    if(!src.trim()){ setStatus($("status"), "cole um script primeiro.", false); return; }
+    if(!pass){ setStatus($("status"), "a senha não pode ficar vazia.", false); return; }
+    $("password").value = pass;
+    try{
+      lastBlob = encryptSource(src, pass);
+      lastPass = pass;
+      $("blobOut").textContent = lastBlob;
+      $("loaderOut").textContent = buildLoader(lastBlob, lastPass);
+      setStatus($("status"), "ok · " + src.length + " bytes criptografados · " + lastBlob.length + " chars no blob.", true);
+      showTab("blob");
+    }catch(err){
+      setStatus($("status"), "erro: " + err.message, false);
     }
-    posNameBox.Text = ""
-    RefreshSavedUI()
-    Notify("Salvo: " .. name .. "  [" .. FormatCoords(root.Position) .. "]")
-end
+  };
 
-ActionButton(TabTeleport, "Salvar posição atual (com info)", SavePosition, 3)
+  $("copyBlob").onclick = () => { if(lastBlob) copyText(lastBlob); };
+  $("copyLoader").onclick = () => { if(lastBlob) copyText($("loaderOut").textContent); };
 
-local function CurrentInfo()
-    local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-    if not root then return nil end
-    return "posição atual | " .. FormatCoords(root.Position)
-        .. " | place " .. tostring(game.PlaceId)
-        .. " | " .. tostring(os.date("%H:%M:%S"))
-        .. " | " .. LocalPlayer.Name
-end
+  $("downloadLoader").onclick = () => {
+    const code = $("loaderOut").textContent;
+    if(!code.startsWith("-- Sky Cipher")) return;
+    const url = URL.createObjectURL(new Blob([code], {type:"text/plain"}));
+    const a = document.createElement("a");
+    a.href = url; a.download = "sky_cipher_loader.lua";
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  };
 
-ActionButton(TabTeleport, "Copiar info da posição atual", function()
-    local info = CurrentInfo()
-    if info and typeof(setclipboard) == "function" then
-        Pcall(setclipboard, info)
-        Notify("Info copiada: " .. info)
-    end
-end, 4)
+  $("saveHistory").onclick = () => {
+    if(!lastBlob){ setStatus($("status"), "cripografe algo antes de salvar.", false); return; }
+    const all = loadHistory();
+    all.unshift({
+      name: $("entryName").value.trim() || ("loader " + new Date().toLocaleTimeString("pt-BR")),
+      blob: lastBlob,
+      pass: lastPass,
+      date: new Date().toLocaleString("pt-BR")
+    });
+    saveHistoryAll(all.slice(0,30));
+    setStatus($("status"), "salvo no histórico local.", true);
+  };
 
-local savedList = ListFrame(TabTeleport, 150, 5)
-
-local function RefreshSavedUI()
-    for _, c in ipairs(savedList:GetChildren()) do
-        if c:IsA("Frame") then c:Destroy() end
-    end
-    for name, data in pairs(savedPositions) do
-        local cf = (typeof(data) == "CFrame" and data) or data.cframe
-        if cf then
-            local coordText = FormatCoords(cf.Position)
-            local stamp = (typeof(data) == "CFrame") and "legacy" or tostring(data.savedAt or "?")
-            local card = Create("Frame", {
-                BackgroundColor3 = Theme.Card,
-                Size = UDim2.new(1, 0, 0, 55),
-            }, savedList)
-            Corner(card, 7)
-
-            local tp = Create("TextButton", {
-                BackgroundColor3 = Color3.fromRGB(30, 34, 46),
-                Position = UDim2.new(0, 3, 0, 3),
-                Size = UDim2.new(1, -42, 0, 28),
-                Font = Enum.Font.GothamBold,
-                Text = "⌖  " .. name,
-                TextColor3 = Theme.Text,
-                TextSize = 11,
-                AutoButtonColor = false,
-            }, card)
-            Corner(tp, 6)
-            tp:SetAttribute("BaseColor", Color3.fromRGB(30, 34, 46))
-            Hover(tp, Color3.fromRGB(45, 52, 66))
-            tp.MouseButton1Click:Connect(function() SafeTeleport(cf) end)
-
-            local copy = Create("TextButton", {
-                BackgroundColor3 = Color3.fromRGB(30, 60, 50),
-                Position = UDim2.new(1, -36, 0, 3),
-                Size = UDim2.new(0, 32, 0, 28),
-                Font = Enum.Font.GothamBold,
-                Text = "copy",
-                TextColor3 = Theme.Accent,
-                TextSize = 9,
-                AutoButtonColor = false,
-            }, card)
-            Corner(copy, 6)
-            copy:SetAttribute("BaseColor", Color3.fromRGB(30, 60, 50))
-            Hover(copy, Color3.fromRGB(45, 85, 70))
-            copy.MouseButton1Click:Connect(function()
-                local info = name .. " | " .. coordText .. " | place "
-                    .. tostring((typeof(data) == "CFrame") and game.PlaceId or (data.place or game.PlaceId))
-                    .. " | " .. stamp
-                    .. " | " .. tostring((typeof(data) == "CFrame") and LocalPlayer.Name or (data.player or LocalPlayer.Name))
-                if typeof(setclipboard) == "function" then Pcall(setclipboard, info) end
-                Notify("Info copiada: " .. name)
-            end)
-
-            local coordLabel = Create("TextLabel", {
-                BackgroundTransparency = 1,
-                Position = UDim2.new(0, 10, 0, 32),
-                Size = UDim2.new(1, -20, 0, 18),
-                Font = Enum.Font.GothamMedium,
-                Text = "  " .. coordText .. "   •   " .. stamp,
-                TextColor3 = Theme.Muted,
-                TextSize = 9,
-                TextXAlignment = Enum.TextXAlignment.Left,
-            }, card)
-
-            local del = Create("TextButton", {
-                BackgroundColor3 = Color3.fromRGB(60, 28, 38),
-                Position = UDim2.new(1, -26, 0, 35),
-                Size = UDim2.new(0, 22, 0, 16),
-                Font = Enum.Font.GothamBold,
-                Text = "x",
-                TextColor3 = Theme.Danger,
-                TextSize = 9,
-            }, card)
-            Corner(del, 4)
-            del.MouseButton1Click:Connect(function()
-                savedPositions[name] = nil
-                RefreshSavedUI()
-            end)
-        end
-    end
-end
-
-ActionButton(TabTeleport, "Copiar todas as posições salvas", function()
-    local lines = {}
-    for name, data in pairs(savedPositions) do
-        local cf = (typeof(data) == "CFrame" and data) or data.cframe
-        if cf then
-            lines[#lines + 1] = name .. " | " .. FormatCoords(cf.Position)
-                .. " | place " .. tostring((typeof(data) == "CFrame") and game.PlaceId or (data.place or game.PlaceId))
-                .. " | " .. tostring((typeof(data) == "CFrame") and "?" or (data.savedAt or "?"))
-        end
-    end
-    if #lines > 0 and typeof(setclipboard) == "function" then
-        Pcall(setclipboard, table.concat(lines, "\n"))
-        Notify(#lines .. " posições copiadas.")
-    end
-end, 6)
-
-Section(TabTeleport, "C O O R D E N A D A S", 7)
-local coordBox = TextBox(TabTeleport, "Ex.: 0, 50, -120", 8)
-ActionButton(TabTeleport, "Ir para coordenada", function()
-    local nums = {}
-    for n in coordBox.Text:gmatch("[-%d%.]+") do nums[#nums + 1] = tonumber(n) end
-    if #nums >= 3 then SafeTeleport(CFrame.new(nums[1], nums[2], nums[3])) end
-end, 9)
-
-Section(TabTeleport, "J O G A D O R E S", 10)
-local playerList = ListFrame(TabTeleport, 128, 11)
-local spectateTarget = nil
-local function RefreshPlayerList()
-    for _, c in ipairs(playerList:GetChildren()) do
-        if c:IsA("TextButton") then c:Destroy() end
-    end
-    for _, player in ipairs(Players:GetPlayers()) do
-        if player ~= LocalPlayer then
-            local b = Create("TextButton", {
-                BackgroundColor3 = Theme.Card,
-                Size = UDim2.new(1, 0, 0, 30),
-                Font = Enum.Font.GothamMedium,
-                Text = "◉  " .. player.Name,
-                TextColor3 = Theme.Text,
-                TextSize = 11,
-            }, playerList)
-            Corner(b, 7)
-            b:SetAttribute("BaseColor", Theme.Card)
-            Hover(b, Color3.fromRGB(38, 42, 56))
-            b.MouseButton1Click:Connect(function()
-                local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-                if root then SafeTeleport(root.CFrame + Vector3.new(0, 3, 0)) end
-            end)
-            local bring = Create("TextButton", {
-                BackgroundColor3 = Color3.fromRGB(30, 60, 50),
-                Position = UDim2.new(1, -108, 0, 5),
-                Size = UDim2.new(0, 34, 0, 20),
-                Font = Enum.Font.GothamBold,
-                Text = "traz",
-                TextColor3 = Theme.Accent,
-                TextSize = 9,
-            }, b)
-            Corner(bring, 5)
-            bring.MouseButton1Click:Connect(function()
-                local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-                local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-                if myRoot and root then Pcall(function() root.CFrame = myRoot.CFrame + Vector3.new(0, 2, 3) end) end
-            end)
-            local spec = Create("TextButton", {
-                BackgroundColor3 = Color3.fromRGB(30, 60, 50),
-                Position = UDim2.new(1, -70, 0, 5),
-                Size = UDim2.new(0, 34, 0, 20),
-                Font = Enum.Font.GothamBold,
-                Text = "ver",
-                TextColor3 = Theme.Accent,
-                TextSize = 9,
-            }, b)
-            Corner(spec, 5)
-            spec.MouseButton1Click:Connect(function()
-                spectateTarget = (spectateTarget == player) and nil or player
-                Notify(spectateTarget and ("Spectando " .. player.Name) or "Spectate desligado.")
-            end)
-        end
-    end
-end
-Players.PlayerAdded:Connect(RefreshPlayerList)
-Players.PlayerRemoving:Connect(RefreshPlayerList)
-
--- =====================================================================
--- ABA PASTEBIN
--- =====================================================================
-Section(TabPaste, "E X E C U T A R   C Ó D I G O", 1)
-local pasteBox = TextBox(TabPaste, "Cole a URL raw ou o código direto...", 2, 96)
-ActionButton(TabPaste, "Executar script", function()
-    local code = pasteBox.Text:gsub("^%s+", ""):gsub("%s+$", "")
-    if code == "" then return end
-    local ok, err = pcall(function()
-        if code:lower():find("http", 1, true) == 1 then
-            loadstring(game:HttpGet(code))()
-        else
-            loadstring(code)()
-        end
-    end)
-    if not ok then Notify("Erro: " .. tostring(err):sub(1, 70)) end
-end, 3)
-ActionButton(TabPaste, "Limpar caixa", function() pasteBox.Text = "" end, 4)
-InfoLabel(TabPaste, "URLs raw de pastebin/gist funcionam direto. código puro também.", 5)
-
--- =====================================================================
--- ABA SETTINGS
--- =====================================================================
-Section(TabSettings, "C O R   D O   M E N U", 1)
-local swatchHolder = Create("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 44), LayoutOrder = 2 }, TabSettings)
-Create("UIListLayout", {
-    FillDirection = Enum.FillDirection.Horizontal,
-    Padding = UDim.new(0, 10),
-    SortOrder = Enum.SortOrder.LayoutOrder,
-}, swatchHolder)
-local themePresets = {
-    Color3.fromRGB(0, 255, 170), Color3.fromRGB(95, 150, 255),
-    Color3.fromRGB(255, 90, 180), Color3.fromRGB(255, 190, 60),
-    Color3.fromRGB(180, 120, 255),
-}
-for i, color in ipairs(themePresets) do
-    local sw = Create("TextButton", {
-        BackgroundColor3 = color,
-        Size = UDim2.new(0, 40, 0, 40),
-        Text = "",
-        LayoutOrder = i,
-    }, swatchHolder)
-    Corner(sw, 10)
-    sw:SetAttribute("BaseColor", color)
-    Hover(sw, Color3.fromRGB(255, 255, 255))
-    sw.MouseButton1Click:Connect(function()
-        Theme.Accent = color
-        ApplyAccent()
-        Notify("Tema atualizado.")
-    end)
-end
-
-Section(TabSettings, "C O N T R O L E S", 3)
-local keyBtn = ActionButton(TabSettings, "Tecla do menu: RightShift", function() end, 4)
-local bindingKey = false
-keyBtn.MouseButton1Click:Connect(function()
-    bindingKey = true
-    keyBtn.Text = "Pressione uma tecla..."
-end)
-Toggle(TabSettings, "Notificações", true, function(state) G.Notifications = state end, 5)
-Section(TabSettings, "S I S T E M A", 6)
-ActionButton(TabSettings, "Resetar configurações", function()
-    for _, v in ipairs(Players:GetPlayers()) do HideESP(v) end
-    Pcall(function()
-        for _, c in pairs(getconnections(LocalPlayer.Idled)) do c:Enable() end
-    end)
-    G.Noclipping = false
-    G.FlyEnabled = false
-    G.SpinEnabled = false
-    G.HitboxEnabled = false
-    G.ESPMaster = false
-    Notify("Estado restaurado. Reconfigure pelos toggles.")
-end, 7)
-ActionButton(TabSettings, "Destruir hub", function() Pcall(function() ScreenGui:Destroy() end) end, 8, true)
-ActionButton(TabSettings, "Reentrar no servidor", function()
-    Pcall(function() game:GetService("TeleportService"):Teleport(game.PlaceId, LocalPlayer) end)
-end, 9)
-
--- =====================================================================
--- EFEITOS DO SISTEMA
--- =====================================================================
-local lightingBackup = nil
-function ApplyFullbright(on)
-    if on then
-        if not lightingBackup then
-            lightingBackup = {
-                Ambient = Lighting.Ambient,
-                Brightness = Lighting.Brightness,
-                OutdoorAmbient = Lighting.OutdoorAmbient,
-                ClockTime = Lighting.ClockTime,
-                Exposure = Lighting.Exposure,
-            }
-        end
-        Lighting.Ambient = Color3.new(1, 1, 1)
-        Lighting.OutdoorAmbient = Color3.new(1, 1, 1)
-        Lighting.Brightness = 3
-        Lighting.ClockTime = 12
-        Lighting.Exposure = 1.5
-    elseif lightingBackup then
-        for k, v in pairs(lightingBackup) do
-            Pcall(function() Lighting[k] = v end)
-        end
-        lightingBackup = nil
-    end
-end
-
-local originalCollide = {}
-RunService.Stepped:Connect(function()
-    if G.Noclipping then
-        local char = LocalPlayer.Character
-        if char then
-            for _, part in ipairs(char:GetDescendants()) do
-                if part:IsA("BasePart") then
-                    if originalCollide[part] == nil then originalCollide[part] = part.CanCollide end
-                    part.CanCollide = false
-                end
-            end
-        end
-    else
-        for part, val in pairs(originalCollide) do
-            Pcall(function()
-                if part.Parent then part.CanCollide = val end
-            end)
-            originalCollide[part] = nil
-        end
-    end
-end)
-
-local flyVel = nil
-local flyGyro = nil
-local autoTimer = 0
-local autoLevel = 5
-
-local function GetFlyMove()
-    local move = Vector3.new(0, 0, 0)
-    local look = Camera.CFrame.LookVector
-    local flatF = Vector3.new(look.X, 0, look.Z)
-    if flatF.Magnitude > 0 then flatF = flatF.Unit end
-    local rv = Camera.CFrame.RightVector
-    local flatR = Vector3.new(rv.X, 0, rv.Z)
-    if flatR.Magnitude > 0 then flatR = flatR.Unit end
-    if UserInputService:IsKeyDown(Enum.KeyCode.W) then move += flatF end
-    if UserInputService:IsKeyDown(Enum.KeyCode.S) then move -= flatF end
-    if UserInputService:IsKeyDown(Enum.KeyCode.D) then move += flatR end
-    if UserInputService:IsKeyDown(Enum.KeyCode.A) then move -= flatR end
-    if UserInputService:IsKeyDown(Enum.KeyCode.Space) then move += Vector3.new(0, 1, 0) end
-    if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.C) then
-        move -= Vector3.new(0, 1, 0)
-    end
-    if move.Magnitude > 0 then move = move.Unit end
-    return move
-end
-
-RunService.RenderStepped:Connect(function(dt)
-    dt = dt or 0
-
-    if G.AutoFpsBoost then
-        autoTimer += dt
-        if autoTimer >= 2 then
-            autoTimer = 0
-            if CurrentFPS < 42 and autoLevel > 1 then
-                autoLevel -= 1
-                SetQuality(autoLevel)
-                if qualitySlider then qualitySlider.set(autoLevel) end
-                if autoLevel <= 2 then
-                    toggles.gfxShadows.set(false)
-                    toggles.gfxEffects.set(false)
-                end
-                Notify("Auto-FPS: qualidade " .. autoLevel)
-            elseif CurrentFPS > 58 and autoLevel < 10 then
-                autoLevel += 1
-                SetQuality(autoLevel)
-                if qualitySlider then qualitySlider.set(autoLevel) end
-            end
-        end
-    end
-
-    -- mira
-    if G.AimbotEnabled or G.LegitAimbot or G.KillAura then
-        SetDraw(fovCircle, {
-            Visible = true, Radius = G.AimbotFOV,
-            Position = UserInputService:GetMouseLocation(), Color = Theme.Accent,
-        })
-        local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-        if root then
-            local target = GetClosestTarget(G.AimbotFOV)
-            if target then
-                local desired = CFrame.new(Camera.CFrame.Position, target.Position)
-                if G.AimbotEnabled or G.KillAura then
-                    Camera.CFrame = desired
-                else
-                    Camera.CFrame = Camera.CFrame:Lerp(desired, G.AimbotSmoothness)
-                end
-            end
-        end
-    else
-        HideDraw(fovCircle)
-    end
-
-    SetDraw(crosshair, {
-        Visible = G.Crosshair,
-        Position = UserInputService:GetMouseLocation(),
-        Color = Theme.Accent,
-    })
-
-    if G.TriggerBot then
-        self.lastTrigger = self.lastTrigger or 0
-        if tick() - self.lastTrigger > 0.09 then
-            local target = GetClosestTarget(45)
-            if target then
-                self.lastTrigger = tick()
-                if typeof(mouse1click) == "function" then Pcall(mouse1click) end
-            end
-        end
-    end
-
-    for _, player in ipairs(Players:GetPlayers()) do
-        if player ~= LocalPlayer and player.Character then
-            local root = player.Character:FindFirstChild("HumanoidRootPart")
-            if root then
-                if G.HitboxEnabled then
-                    root.Size = Vector3.new(G.HitboxSize, G.HitboxSize, G.HitboxSize)
-                    root.Transparency = 0.65
-                    root:SetAttribute("SkyHubHitbox", true)
-                elseif root:GetAttribute("SkyHubHitbox") then
-                    root.Size = Vector3.new(2, 2, 1)
-                    root.Transparency = 1
-                    root:SetAttribute("SkyHubHitbox", false)
-                end
-            end
-        end
-    end
-
-    if G.ESPMaster then
-        for _, player in ipairs(Players:GetPlayers()) do
-            if player ~= LocalPlayer and player.Character and IsEnemy(player) then
-                local root = player.Character:FindFirstChild("HumanoidRootPart")
-                local hum = player.Character:FindFirstChildOfClass("Humanoid")
-                if root and hum and hum.Health > 0 then
-                    local sp, on = Camera:WorldToViewportPoint(root.Position + Vector3.new(0, 0.5, 0))
-                    if on then
-                        local dist = (Camera.CFrame.Position - root.Position).Magnitude
-                        local h = math.clamp(2200 / math.max(dist, 1), 12, 500)
-                        local w = h * 0.55
-                        local x, y = sp.X - w / 2, sp.Y - h / 2
-                        local frac = math.clamp(hum.Health / math.max(hum.MaxHealth, 1), 0, 1)
-                        local hpColor = Color3.fromRGB(math.floor(255 * (1 - frac)), math.floor(255 * frac), 60)
-                        local e = GetESP(player)
-
-                        SetDraw(e.box, {
-                            Visible = G.ESPBoxes,
-                            Position = Vector2.new(x, y), Size = Vector2.new(w, h),
-                            Color = Theme.Accent, Transparency = 0.7, Thickness = 1.5, Filled = false,
-                        })
-                        SetDraw(e.tracer, {
-                            Visible = G.ESPTracers,
-                            From = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y),
-                            To = Vector2.new(sp.X, sp.Y + h / 2),
-                            Color = Theme.Accent, Transparency = 0.55, Thickness = 1,
-                        })
-                        SetDraw(e.name, {
-                            Visible = G.ESPNames,
-                            Text = player.DisplayName .. "  [" .. math.floor(hum.Health) .. "]",
-                            Position = Vector2.new(x, y - 18), Size = 13,
-                            Color = Color3.fromRGB(255, 255, 255), Transparency = 0.05,
-                            Outline = true, OutlineColor = Color3.new(0, 0, 0),
-                        })
-                        SetDraw(e.hpBg, {
-                            Visible = G.ESPHealth,
-                            Position = Vector2.new(x - 7, y), Size = Vector2.new(4, h),
-                            Color = Color3.fromRGB(28, 30, 40), Filled = true, Transparency = 0.35,
-                        })
-                        SetDraw(e.hp, {
-                            Visible = G.ESPHealth,
-                            Position = Vector2.new(x - 7, y + h * (1 - frac)), Size = Vector2.new(4, h * frac),
-                            Color = hpColor, Filled = true, Transparency = 0.15,
-                        })
-                        SetDraw(e.dist, {
-                            Visible = G.ESPDistance,
-                            Text = math.floor(dist) .. "m", Position = Vector2.new(x + w + 6, y), Size = 12,
-                            Color = Theme.Accent, Transparency = 0.1,
-                            Outline = true, OutlineColor = Color3.new(0, 0, 0),
-                        })
-                    else
-                        HideESP(player)
-                    end
-                else
-                    HideESP(player)
-                end
-            else
-                HideESP(player)
-            end
-        end
-    else
-        for player in pairs(espCache) do HideESP(player) end
-    end
-
-    if spectateTarget and spectateTarget.Character then
-        local root = spectateTarget.Character:FindFirstChild("HumanoidRootPart")
-        if root then Camera.CFrame = CFrame.new(root.Position + Vector3.new(0, 2, -9), root.Position) end
-    end
-
-    local move = GetFlyMove()
-
-    if G.FlyEnabled then
-        local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-        if root then
-            if G.FlyMode == 2 then
-                if flyVel then Pcall(function() flyVel:Destroy() end); flyVel = nil end
-                if flyGyro then Pcall(function() flyGyro:Destroy() end); flyGyro = nil end
-                root.CFrame = root.CFrame + move * (G.FlySpeed * dt)
-            else
-                if not flyVel or flyVel.Parent ~= root then
-                    if flyVel then Pcall(function() flyVel:Destroy() end) end
-                    flyVel = Create("BodyVelocity", {
-                        MaxForce = Vector3.new(1e5, 1e5, 1e5), P = 100000,
-                        Velocity = Vector3.new(0, 0, 0),
-                    }, root)
-                end
-                if G.FlyMode == 3 then
-                    if not flyGyro or flyGyro.Parent ~= root then
-                        if flyGyro then Pcall(function() flyGyro:Destroy() end) end
-                        flyGyro = Create("BodyGyro", {
-                            MaxForce = Vector3.new(1e5, 1e5, 1e5), P = 100000,
-                            D = 500, CFrame = Camera.CFrame,
-                        }, root)
-                    end
-                    Pcall(function() flyGyro.CFrame = Camera.CFrame end)
-                elseif flyGyro then
-                    Pcall(function() flyGyro:Destroy() end)
-                    flyGyro = nil
-                end
-                flyVel.Velocity = move * G.FlySpeed
-            end
-        end
-    else
-        if flyVel then Pcall(function() flyVel:Destroy() end); flyVel = nil end
-        if flyGyro then Pcall(function() flyGyro:Destroy() end); flyGyro = nil end
-    end
-
-    if G.SpinEnabled then
-        local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-        if root then
-            local step = math.rad(G.SpinSpeed) * dt
-            Pcall(function() root.CFrame = root.CFrame * CFrame.Angles(0, step, 0) end)
-        end
-    end
-
-    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-    if hum then
-        hum.WalkSpeed = G.SpeedEnabled and G.WalkSpeed or 16
-        hum.JumpPower = G.JumpEnabled and G.JumpPower or 50
-        if G.GodMode then
-            hum.MaxHealth = math.max(hum.MaxHealth, 500)
-            hum.Health = hum.MaxHealth
-        end
-    end
-end)
-
-UserInputService.JumpRequest:Connect(function()
-    if G.InfiniteJump then
-        local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-        if hum then Pcall(function() hum:ChangeState(Enum.HumanoidStateType.Jumping) end) end
-    end
-end)
-
-RunService.Heartbeat:Connect(function()
-    if G.AutoRespawn then
-        local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-        if hum and hum.Health <= 0 then Pcall(function() LocalPlayer:LoadCharacter() end) end
-    end
-end)
-
-task.spawn(function()
-    task.wait(3)
-    Pcall(function()
-        for _, c in pairs(getconnections(LocalPlayer.Idled)) do c:Disable() end
-    end)
-end)
-
--- =====================================================================
--- TECLA DO MENU / OPEN BUTTON
--- =====================================================================
-local function ToggleMenu()
-    if loading then return end
-    hidden = not hidden
-    MainFrame.Visible = not hidden
-    OpenBtn.Visible = hidden
-end
-
-UserInputService.InputBegan:Connect(function(input, processed)
-    if bindingKey then
-        bindingKey = false
-        G.MenuKey = input.KeyCode
-        keyBtn.Text = "Tecla do menu: " .. tostring(input.KeyCode):gsub("Enum.KeyCode.", "")
-        return
-    end
-    if input.KeyCode == G.MenuKey and not processed then ToggleMenu() end
-end)
-
-local OpenBtn = Create("TextButton", {
-    Name = "OpenButton",
-    BackgroundColor3 = Theme.BG,
-    Position = UDim2.new(0, 18, 0.5, -25),
-    Size = UDim2.new(0, 50, 0, 50),
-    Font = Enum.Font.GothamBold,
-    Text = "MENU",
-    TextColor3 = Theme.Accent,
-    TextSize = 10,
-    Visible = false,
-    AutoButtonColor = false,
-}, ScreenGui)
-Corner(OpenBtn, 25)
-local openStroke = Stroke(OpenBtn, Theme.Accent, 2)
-BindAccent(openStroke, "Color")
-BindAccent(OpenBtn, "TextColor3")
-OpenBtn:SetAttribute("BaseColor", Theme.BG)
-Hover(OpenBtn, Color3.fromRGB(30, 40, 44))
-OpenBtn.MouseButton1Click:Connect(ToggleMenu)
-CloseBtn.MouseButton1Click:Connect(ToggleMenu)
-
--- =====================================================================
--- LOADING + LOOPS DE STATUS
--- =====================================================================
-task.spawn(function()
-    local steps = {
-        { 0.12, "Conectando ao servidor..." },
-        { 0.28, "Carregando interface..." },
-        { 0.45, "Injetando módulos de combate..." },
-        { 0.62, "Calibrando fly, spin e ESP..." },
-        { 0.78, "Sincronizando gráficos e FPS..." },
-        { 0.92, "Ajustando tema..." },
-        { 1.00, "Pronto." },
+  $("verifyBtn").onclick = () => {
+    try{
+      const plain = decryptBlob($("checkBlob").value, cleanPass($("checkPass").value));
+      $("verifyOut").textContent = plain;
+      setStatus($("verifyStatus"), "checksum ok · " + plain.length + " caracteres recuperados.", true);
+    }catch(err){
+      $("verifyOut").textContent = "// falha: " + err.message;
+      setStatus($("verifyStatus"), err.message, false);
     }
-    for _, step in ipairs(steps) do
-        LoadStatus.Text = " " .. step[2]
-        TweenService:Create(progressFill, TweenInfo.new(0.32, Enum.EasingStyle.Quad), {
-            Size = UDim2.new(step[1], 0, 1, 0),
-        }):Play()
-        task.wait(0.42)
-    end
+  };
 
-    local ti = TweenInfo.new(0.45, Enum.EasingStyle.Quart, Enum.EasingDirection.In)
-    TweenService:Create(LoadingFrame, ti, { Position = UDim2.new(0.5, -200, -0.4, -140) }):Play()
-    task.wait(0.5)
-    LoadingFrame:Destroy()
-    loading = false
-    MainFrame.Visible = true
+  document.querySelectorAll(".tab").forEach(t => {
+    t.onclick = () => showTab(t.dataset.tab);
+  });
 
-    SelectTab("Combat")
-    RefreshSavedUI()
-    RefreshPlayerList()
-
-    task.spawn(function()
-        while ScreenGui.Parent do
-            local ping = "--"
-            Pcall(function()
-                ping = tostring(math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue()))
-            end)
-            StatusLabel.Text = "PING " .. ping .. "  •  FPS " .. tostring(CurrentFPS)
-            task.wait(0.5)
-        end
-    end)
-
-    task.spawn(function()
-        local history = {}
-        while ScreenGui.Parent do
-            table.insert(history, CurrentFPS)
-            if #history > 44 then table.remove(history, 1) end
-            for i, bar in ipairs(bars) do
-                local fps = history[i] or 0
-                local h = math.clamp(fps / 120, 0.02, 1) * 40
-                bar.Size = UDim2.new(1 / 44, -2, 0, math.max(h, 2))
-                bar.BackgroundColor3 = fps >= 55 and Theme.Accent or (fps >= 35 and Theme.Warn or Theme.Danger)
-            end
-            local total = 0
-            for _, v in ipairs(history) do total += v end
-            local avg = #history > 0 and math.floor(total / #history) or 0
-            fpsBig.Text = "FPS " .. tostring(CurrentFPS) .. "  •  média " .. tostring(avg)
-            task.wait(0.2)
-        end
-    end)
-
-    Notify("Sky Hub V5.2 carregado. RightShift abre/fecha.")
-end)
-
-print("Sky Hub V5.2 inicializado.")
+  renderHistory();
+})();
+</script>
+</body>
+</html>
