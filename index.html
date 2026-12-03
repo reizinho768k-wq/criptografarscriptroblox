@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SkyCipher — Firebase Encrypt</title>
+<title>SkyCipher — Firebase Account</title>
 <style>
 :root{--bg:#0d0d10;--panel:#151519;--card:#1b1b21;--line:#2a2a33;--text:#ececf1;--muted:#9191a0;--orange:#ff8a3d;--orange2:#ff6b2c;--green:#00ffaa;--red:#ff5068}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -14,21 +14,23 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(145deg,#3b82f6,#1d4ed8);display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff}
 header h1{font-size:22px;letter-spacing:.3px}
 header p{color:var(--muted);font-size:12px;margin-top:2px}
-.userbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.userbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.userbar input{width:180px;background:var(--card);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px 11px;font-size:11px;outline:none}
+.userbar input:focus{border-color:var(--orange)}
 .userbar span{font-size:11px;color:var(--muted)}
 button{cursor:pointer;border:0;border-radius:9px;padding:10px 13px;font-size:11px;font-weight:800}
-.gbtn{background:#fff;color:#1f1f24}
+.gbtn{background:var(--orange);color:#1a0e05}
 .sbtn{background:#26262e;color:var(--text);border:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 18px 45px rgba(0,0,0,.3)}
 .card h2{font-size:11px;letter-spacing:2px;color:var(--orange);text-transform:uppercase;margin-bottom:14px}
 .full{grid-column:1/-1;margin-top:16px}
 label{display:block;font-size:11px;color:var(--muted);margin:12px 0 6px}
-input[type=text],textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 13px;font-size:12px;outline:none;font-family:inherit}
-input[type=text]:focus,textarea:focus{border-color:var(--orange)}
+input[type=text],input[type=email],input[type=password],textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 13px;font-size:12px;outline:none;font-family:inherit}
+input:focus,textarea:focus{border-color:var(--orange)}
 textarea{min-height:140px;resize:vertical;line-height:1.6;font-family:Consolas,monospace}
 .row{display:flex;gap:10px;align-items:center}
-.row input[type=text]{flex:1;min-width:0}
+.row input{flex:1;min-width:0}
 .mini{padding:11px 14px;border-radius:10px;background:#26262e;color:var(--text);border:1px solid var(--line);font-size:11px;font-weight:800;white-space:nowrap}
 .layers{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .layers label{display:flex;align-items:center;gap:7px;margin:0;padding:10px 13px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:#a0a0ae;font-size:11px;font-weight:800;letter-spacing:1px;cursor:pointer;user-select:none}
@@ -63,10 +65,13 @@ details pre{margin-top:10px;max-height:160px}
 <body>
 <div class="wrap">
 <header>
- <div class="brand"><div class="logo">S</div><div><h1>SkyCipher</h1><p>Firebase · Google login · projetos salvos</p></div></div>
+ <div class="brand"><div class="logo">S</div><div><h1>SkyCipher</h1><p>conta Firebase · projetos salvos na conta</p></div></div>
  <div class="userbar">
-  <span id="userLabel">conectando...</span>
-  <button type="button" class="gbtn" id="loginBtn">Entrar com Google</button>
+  <span id="userLabel">não conectado</span>
+  <input type="email" id="authEmail" placeholder="e-mail" autocomplete="email">
+  <input type="password" id="authPass" placeholder="senha" autocomplete="current-password">
+  <button type="button" class="gbtn" id="signupBtn">Criar conta</button>
+  <button type="button" class="sbtn" id="loginBtn">Entrar</button>
   <button type="button" class="sbtn" id="logoutBtn" style="display:none">Sair</button>
  </div>
 </header>
@@ -115,14 +120,14 @@ details pre{margin-top:10px;max-height:160px}
    <div class="chip"><small>PROTECTION</small><span id="chipLayers">xor – base64</span></div>
    <div class="chip"><small>KEY</small><span id="chipKey">u6LMTIbManwPWbEs</span><button type="button" class="cp" onclick="SK.copyText(document.getElementById('chipKey').textContent,'chave')">copiar</button></div>
   </div>
-  <div class="actions"><button type="button" class="mini" onclick="FB.save()" id="saveBtn" disabled>Salvar projeto (entre com Google)</button></div>
+  <div class="actions"><button type="button" class="mini" onclick="FB.save()" id="saveBtn" disabled>Salvar projeto (entre na conta)</button></div>
   <div class="msg" id="outMsg"></div>
  </section>
 </div>
 
 <section class="card full">
  <h2>Meus projetos</h2>
- <div id="projList"><div class="meta">Entre com Google para ver seus projetos salvos.</div></div>
+ <div id="projList"><div class="meta">Entre na sua conta para ver os projetos salvos.</div></div>
  <div class="actions"><button type="button" class="mini" onclick="FB.refresh()">Atualizar lista</button></div>
  <details>
   <summary>Regras Firestore recomendadas</summary>
@@ -137,7 +142,7 @@ service cloud.firestore {
  </details>
 </section>
 </div>
-<footer>SkyCipher · Firebase Auth + Firestore · xor, caesar, reverse, rotate, base64</footer>
+<footer>SkyCipher · Firebase Auth (e-mail/senha) + Firestore · xor, caesar, reverse, rotate, base64</footer>
 
 <script>
 window.SK=(function(){
@@ -404,23 +409,25 @@ const firebaseConfig={
  appId:"1:1064377025:web:a88e0eb3da46f6b64bc89d8",
  measurementId:"G-4GL40ZB7GF"
 };
-let auth=null,db=null,provider=null,uid=null,fs=null;
+let auth=null,db=null,uid=null,fs=null,AUTH=null;
 
 try{
- const [{initializeApp},{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged},fsm]=await Promise.all([
+ const [{initializeApp},am,fsm]=await Promise.all([
   import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
   import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
   import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
  ]);
- fs=fsm;
+ AUTH=am; fs=fsm;
  const app=initializeApp(firebaseConfig);
- auth=getAuth(app);
+ auth=am.getAuth(app);
  db=fsm.getFirestore(app);
- provider=new GoogleAuthProvider();
- onAuthStateChanged(auth,function(user){
+ am.onAuthStateChanged(auth,function(user){
   if(user){
    uid=user.uid;
-   $("userLabel").textContent=user.email||user.displayName||"conectado";
+   $("userLabel").textContent=user.email||"conectado";
+   $("authEmail").style.display="none";
+   $("authPass").style.display="none";
+   $("signupBtn").style.display="none";
    $("loginBtn").style.display="none";
    $("logoutBtn").style.display="";
    $("saveBtn").disabled=false;
@@ -429,18 +436,42 @@ try{
   }else{
    uid=null;
    $("userLabel").textContent="não conectado";
+   $("authEmail").style.display="";
+   $("authPass").style.display="";
+   $("signupBtn").style.display="";
    $("loginBtn").style.display="";
    $("logoutBtn").style.display="none";
    $("saveBtn").disabled=true;
-   $("saveBtn").textContent="Salvar projeto (entre com Google)";
-   $("projList").innerHTML='<div class="meta">Entre com Google para ver seus projetos salvos.</div>';
+   $("saveBtn").textContent="Salvar projeto (entre na conta)";
+   $("projList").innerHTML='<div class="meta">Entre na sua conta para ver os projetos salvos.</div>';
   }
  });
-}catch(e){
- $("userLabel").textContent="erro Firebase: "+e.message;
-}
+}catch(e){$("userLabel").textContent="erro Firebase: "+e.message;}
 
 function ref(){return fs.collection(db,"users",uid,"projects");}
+
+function errText(e){
+ const map={ "auth/invalid-email":"e-mail inválido", "auth/weak-password":"senha fraca (mínimo 6 caracteres)",
+  "auth/email-already-in-use":"e-mail já cadastrado", "auth/invalid-credential":"e-mail ou senha incorretos",
+  "auth/user-not-found":"usuário não encontrado", "auth/wrong-password":"senha incorreta" };
+ return map[e&&e.code]||(e&&e.message)||"erro";
+}
+
+$("signupBtn").onclick=async()=>{
+ if(!auth){$("userLabel").textContent="Firebase não carregou";return;}
+ const email=$("authEmail").value.trim(),pass=$("authPass").value;
+ if(!email||!pass){$("userLabel").textContent="preencha e-mail e senha";return;}
+ try{await AUTH.createUserWithEmailAndPassword(auth,email,pass);$("userLabel").textContent="conta criada";}
+ catch(e){$("userLabel").textContent=errText(e);}
+};
+$("loginBtn").onclick=async()=>{
+ if(!auth){$("userLabel").textContent="Firebase não carregou";return;}
+ const email=$("authEmail").value.trim(),pass=$("authPass").value;
+ if(!email||!pass){$("userLabel").textContent="preencha e-mail e senha";return;}
+ try{await AUTH.signInWithEmailAndPassword(auth,email,pass);$("userLabel").textContent="conectado";}
+ catch(e){$("userLabel").textContent=errText(e);}
+};
+$("logoutBtn").onclick=async()=>{if(auth)await AUTH.signOut();};
 
 async function refresh(){
  const host=$("projList");
@@ -471,21 +502,15 @@ async function refresh(){
 }
 
 async function save(){
- if(!uid){$("outMsg").textContent="entre com Google antes de salvar.";return;}
+ if(!uid){$("outMsg").textContent="entre na conta antes de salvar.";return;}
  const d=window.SK.data();
  if(!d.payload||d.payload.indexOf("aparece aqui")>=0){$("outMsg").textContent="gere a criptografia antes de salvar.";return;}
  try{
   await fs.addDoc(ref(),{name:d.name,key:d.key,layers:d.layers,payload:d.payload,loader:d.loader,source:d.source,createdAt:fs.serverTimestamp()});
-  $("outMsg").textContent="projeto salvo: "+d.name;
+  $("outMsg").textContent="projeto salvo na conta: "+d.name;
   refresh();
  }catch(e){$("outMsg").textContent="erro ao salvar: "+e.message;}
 }
-
-$("loginBtn").onclick=async()=>{
- if(!auth){$("userLabel").textContent="Firebase não carregou";return;}
- try{await auth.signInWithPopup(provider);}catch(e){$("userLabel").textContent="erro: "+e.message;}
-};
-$("logoutBtn").onclick=async()=>{if(auth)await auth.signOut();};
 window.FB={save:save,refresh:refresh};
 </script>
 </body>
