@@ -3,474 +3,434 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sky Cipher — Roblox Script Encryptor</title>
+<title>SkyCipher — Lua script generator</title>
 <style>
-:root{--bg:#08090d;--panel:#11131b;--card:#171a24;--line:#242838;--accent:#00ffaa;--accent2:#5f96ff;--text:#e9edf6;--muted:#8c93aa;--danger:#ff5068;--warn:#ffbe3c}
+:root{
+ --bg:#0d0d10;--side:#0a0a0d;--panel:#151519;--card:#1b1b21;--line:#2a2a33;
+ --text:#ececf1;--muted:#9191a0;--orange:#ff8a3d;--orange2:#ff6b2c;--accent:#00ffaa;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(0,255,170,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,170,.035) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0}
-.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:32px 20px 60px}
-header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
-.brand h1{font-size:30px;font-weight:800;letter-spacing:1px;color:var(--accent);text-shadow:0 0 24px rgba(0,255,170,.35)}
-.brand p{color:var(--muted);font-size:13px;margin-top:4px}
-.pill{font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:6px 12px;background:rgba(0,255,170,.06)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
-.card.wide{grid-column:1/-1}
-.card h2{font-size:12px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
-.card h2 span{color:var(--muted);font-size:10px;letter-spacing:0}
-label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:12px 0 6px}
-textarea,input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 14px;font-size:13px;font-family:"Consolas",monospace;outline:none;transition:border .2s,box-shadow .2s}
-textarea:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,255,170,.1)}
-textarea{min-height:260px;resize:vertical;line-height:1.55}
-input{min-height:44px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
-button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;font-size:12px;font-weight:700;letter-spacing:.5px;color:#07100c;background:var(--accent);transition:transform .15s,filter .15s,box-shadow .15s;white-space:nowrap}
-button:hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,255,170,.22)}
-button:active{transform:translateY(0)}
-button.ghost{background:var(--card);color:var(--text);border:1px solid var(--line)}
-button.ghost:hover{border-color:var(--accent)}
-button.blue{background:var(--accent2)}
-button.red{background:var(--danger);color:#fff}
-button.sm{padding:8px 10px;font-size:11px}
-.hint{font-size:11px;color:var(--muted);margin-top:8px}
-.status{margin-top:12px;font-size:12px;min-height:18px}
-.status.ok{color:var(--accent)}
-.status.err{color:var(--danger)}
-.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-.tab{padding:9px 14px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:700;cursor:pointer}
-.tab.active{background:var(--accent);color:#07100c;border-color:var(--accent)}
-.panel{display:none}
-.panel.active{display:block}
-pre{background:#0b0d13;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:"Consolas",monospace;font-size:11px;color:#b8f7d8;max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-all}
-.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
-.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:12px;color:var(--muted)}
-.step::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--accent);color:#07100c;font-weight:800;margin-right:8px}
-.step b{color:var(--text)}
-.history-item{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:12px}
-.history-item .name{flex:1;font-weight:700;color:var(--text)}
-.history-item .date{color:var(--muted);font-size:10px}
-.empty{color:var(--muted);font-size:12px;padding:10px 0}
-footer{text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.brand h1{font-size:24px}}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:13px}
+.app{display:grid;grid-template-columns:285px minmax(380px,470px) 1fr;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{background:var(--side);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:22px}
+.logo{display:flex;align-items:center;gap:12px;padding:4px 8px}
+.logo-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(145deg,#3b82f6,#1d4ed8);display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff;box-shadow:0 6px 18px rgba(37,99,235,.35)}
+.logo b{display:block;font-size:16px;letter-spacing:.3px}
+.logo span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.menu-label{font-size:10px;color:#6f6f7d;letter-spacing:2px;padding-left:12px;margin-bottom:-12px}
+.menu{display:flex;flex-direction:column;gap:4px}
+.mitem{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:9px;color:#a9a9b6;cursor:pointer;font-size:13px;transition:.15s}
+.mitem:hover{background:#141419;color:#fff}
+.mitem.active{background:#f3f3f5;color:#0d0d10;font-weight:700}
+.mitem .ic{width:18px;text-align:center;font-size:14px}
+.badge{margin-left:auto;font-size:9px;background:#2a2a33;color:#c9c9d4;padding:3px 6px;border-radius:6px}
+.social{display:flex;gap:8px;padding:0 8px}
+.social div{width:32px;height:32px;border-radius:8px;background:#15151b;border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:#9a9aa8;cursor:pointer}
+.user{margin-top:auto;border-top:1px solid var(--line);padding:18px 8px 0}
+.user b{display:block;font-size:13px}
+.user small{display:block;color:var(--muted);font-size:11px;margin:3px 0 12px}
+.user-row{display:flex;gap:8px}
+.user-row button{flex:1;padding:9px;background:#f3f3f5;color:#0d0d10;border:0;border-radius:8px;font-weight:800;font-size:11px;cursor:pointer}
+.user-row button.g{background:#1b1b21;color:var(--text);border:1px solid var(--line)}
+
+/* CENTER */
+.main{padding:26px 22px;border-right:1px solid var(--line);overflow:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.panel h2{font-size:11px;letter-spacing:2px;color:var(--orange);text-transform:uppercase;margin-bottom:14px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:7px}
+.input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 14px;font-size:13px;outline:none;font-family:inherit}
+.input:focus{border-color:var(--orange)}
+textarea.input{min-height:130px;resize:vertical;line-height:1.6;font-family:Consolas,monospace;font-size:12px}
+.row{display:flex;gap:10px}
+.row .input{flex:1;min-width:0}
+.mini{padding:10px 12px;border-radius:10px;background:#26262e;color:var(--text);border:1px solid var(--line);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.platforms{display:flex;gap:8px;flex-wrap:wrap}
+.plat{padding:11px 18px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:#b4b4c0;font-size:12px;font-weight:700;cursor:pointer}
+.plat.on{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#1a0e05;border-color:transparent}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.level{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 11px;cursor:pointer;position:relative;min-height:132px}
+.level.on{border-color:var(--orange);background:#241a13;box-shadow:inset 0 0 0 1px rgba(255,138,61,.25)}
+.level .bars{display:flex;gap:3px;align-items:flex-end;height:16px;margin-bottom:10px}
+.level .bars i{display:block;width:4px;background:var(--orange);border-radius:2px}
+.level .bars i:nth-child(1){height:7px}.level .bars i:nth-child(2){height:13px}.level .bars i:nth-child(3){height:17px}
+.level .bars.one i:not(:nth-child(2)){opacity:.18}
+.level .bars.two i:not(:nth-child(-n+2)){opacity:.18}
+.level .check{position:absolute;top:11px;right:11px;width:18px;height:18px;border-radius:50%;border:1px solid #4a4a55;display:grid;place-items:center;font-size:10px;color:transparent}
+.level.on .check{background:var(--orange);color:#1a0e05;border-color:transparent}
+.level b{display:block;font-size:14px;margin-bottom:9px}
+.level .chip{display:block;font-size:9px;color:#9a9aa8;border:1px solid var(--line);border-radius:6px;padding:5px 7px;margin-top:5px;text-align:center;letter-spacing:1px}
+.advanced{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.advanced-head{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.adv-title small{display:block;color:var(--orange);font-size:9px;letter-spacing:2px;font-weight:800;margin-bottom:3px}
+.adv-title b{font-size:13px}
+.layers-count{font-size:10px;background:#26262e;border:1px solid var(--line);padding:6px 9px;border-radius:7px;color:#c6c6d2;white-space:nowrap}
+.custom{display:none;flex-wrap:wrap;gap:6px;margin-top:12px}
+.custom.open{display:flex}
+.cc{padding:7px 10px;border-radius:7px;background:#22222a;border:1px solid var(--line);color:#a0a0ae;font-size:10px;font-weight:800;cursor:pointer;letter-spacing:1px}
+.cc.on{background:rgba(255,138,61,.14);border-color:var(--orange);color:var(--orange)}
+.big{width:100%;margin-top:16px;padding:15px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#1a0e05;font-size:14px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 10px 26px rgba(255,107,44,.22)}
+.big:hover{filter:brightness(1.07)}
+.coin{font-size:10px;background:rgba(0,0,0,.18);padding:3px 7px;border-radius:6px}
+.msg{font-size:11px;color:var(--orange);margin-top:10px;min-height:16px}
+.msg.err{color:var(--danger,#ff5068)}
+
+/* OUTPUT */
+.out{padding:26px 22px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.out-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;min-height:420px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.out-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.out-head b{font-size:12px;letter-spacing:1px}
+.tabs{display:flex;gap:6px}
+.tb{padding:6px 10px;border-radius:7px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:10px;font-weight:800;cursor:pointer}
+.tb.on{background:var(--orange);color:#1a0e05;border-color:transparent}
+pre{background:#0c0c10;border:1px solid var(--line);border-radius:10px;padding:14px;flex:1;min-height:280px;max-height:520px;overflow:auto;font-family:Consolas,monospace;font-size:11px;color:#b9d8c9;white-space:pre-wrap;word-break:break-all;line-height:1.5}
+.view{display:none;flex:1;flex-direction:column}
+.view.on{display:flex}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.chipbox{background:#101015;border:1px solid var(--line);border-radius:9px;padding:8px 11px;display:flex;align-items:center;gap:8px;font-family:Consolas,monospace;font-size:11px;color:#d5d5df}
+.chipbox small{font-family:"Segoe UI",sans-serif;font-size:8px;letter-spacing:1px;color:#777785;display:block}
+.cp{margin-left:4px;background:#22222a;border:1px solid var(--line);color:#bdbdc9;border-radius:6px;padding:4px 7px;font-size:10px;cursor:pointer}
+.check-input{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.check-input input,.check-input textarea{background:var(--card);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px;font-family:Consolas,monospace;font-size:11px}
+footer{text-align:center;color:#5f5f6b;font-size:10px;padding:10px}
+@media(max-width:1100px){.app{grid-template-columns:240px 1fr}.out{grid-column:1/-1}.sidebar{grid-row:span 2}}
+@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{display:none}.levels{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">
-      <h1>SKY CIPHER</h1>
-      <p>criptografe scripts Luau no navegador e gere o loader pronto para pastebin.</p>
-    </div>
-    <div class="pill">client-side · sem backend · index.html único</div>
-  </header>
+<div class="app">
 
-  <div class="grid">
-    <section class="card">
-      <h2>1. Script <span>cole o .lua ou arraste o arquivo</span></h2>
-      <textarea id="source" placeholder="-- cole seu script Roblox aqui&#10;print('hello')" spellcheck="false"></textarea>
-      <div class="hint" id="srcInfo">0 caracteres · 0 linhas</div>
-      <div class="row" style="margin-top:10px">
-        <input type="file" id="file" accept=".lua,.txt">
-        <button class="ghost sm" id="compactBtn">compactar</button>
-        <button class="ghost sm" id="clearBtn">limpar</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>2. Chave e execução</h2>
-      <label>Senha (A-Z 0-9 _ -)</label>
-      <div class="row">
-        <input id="password" value="SkyCipher2026" spellcheck="false">
-        <button class="ghost sm" id="genPass">gerar</button>
-      </div>
-      <div class="hint">a senha fica embutida no loader — quem tiver o loader, descriptografa.</div>
-      <label>Nome do salvamento (histórico local)</label>
-      <input id="entryName" placeholder="ex.: hub v5.2">
-      <div class="row" style="margin-top:14px">
-        <button id="encryptBtn">CRIPTografar e gerar loader</button>
-      </div>
-      <div class="status" id="status"></div>
-    </section>
-
-    <section class="card wide">
-      <h2>3. Resultado</h2>
-      <div class="tabs">
-        <div class="tab active" data-tab="blob">Blob criptografado</div>
-        <div class="tab" data-tab="loader">Loader Lua</div>
-        <div class="tab" data-tab="verify">Verificar / decrypt</div>
-        <div class="tab" data-tab="history">Histórico local</div>
-      </div>
-
-      <div class="panel active" id="p-blob">
-        <pre id="blobOut">// o resultado aparece aqui</pre>
-        <div class="row" style="margin-top:12px">
-          <button class="sm" id="copyBlob">copiar blob</button>
-          <button class="ghost sm" id="saveHistory">salvar no histórico</button>
-        </div>
-      </div>
-
-      <div class="panel" id="p-loader">
-        <pre id="loaderOut">-- o loader completo aparece aqui</pre>
-        <div class="row" style="margin-top:12px">
-          <button class="sm" id="copyLoader">copiar loader</button>
-          <button class="blue sm" id="downloadLoader">baixar .lua</button>
-        </div>
-      </div>
-
-      <div class="panel" id="p-verify">
-        <label>Blob</label>
-        <textarea id="checkBlob" style="min-height:90px" placeholder="cole o blob aqui" spellcheck="false"></textarea>
-        <label>Senha</label>
-        <input id="checkPass" value="SkyCipher2026" spellcheck="false">
-        <div class="row" style="margin-top:12px">
-          <button class="sm" id="verifyBtn"> descriptografar</button>
-        </div>
-        <div class="status" id="verifyStatus"></div>
-        <pre id="verifyOut" style="margin-top:12px">// código descriptografado aparece aqui</pre>
-      </div>
-
-      <div class="panel" id="p-history">
-        <div id="historyList"><div class="empty">nenhum salvamento ainda.</div></div>
-      </div>
-    </section>
+ <aside class="sidebar">
+  <div class="logo"><div class="logo-mark">S</div><div><b>SkyCipher</b><span>Lua script generator</span></div></div>
+  <div class="menu-label">MENU</div>
+  <div class="menu">
+   <div class="mitem"><span class="ic">◇</span>Script Generator</div>
+   <div class="mitem"><span class="ic">▧</span>UI Generator</div>
+   <div class="mitem"><span class="ic">◈</span>Roblox Tools</div>
+   <div class="mitem"><span class="ic">▤</span>Lua Courses</div>
+   <div class="mitem active"><span class="ic">▣</span>Encrypt Code</div>
+   <div class="mitem"><span class="ic">◉</span>Coins Shop<span class="badge">+25%</span></div>
+   <div class="mitem"><span class="ic">▥</span>Your Scripts</div>
   </div>
+  <div class="social"><div>DC</div><div>TT</div><div>X</div><div>YT</div></div>
+  <div class="user"><b>Reizinho Yt</b><small>reizinho7688@gmail.com</small><div class="user-row"><button>Log out</button><button class="g">⚙</button></div></div>
+ </aside>
 
-  <section class="card wide" style="margin-top:18px">
-    <h2>Como usar</h2>
-    <div class="steps">
-      <div class="step"><b>Cole o script</b> e escolha uma senha.</div>
-      <div class="step"><b>Copie o loader</b> gerado na aba Loader Lua.</div>
-      <div class="step"><b>Paste no pastebin</b> e execute o link no Roblox.</div>
+ <main class="main">
+  <div class="panel">
+   <h2>Script Generator</h2>
+
+   <div class="field"><label>Script code</label><textarea id="src" class="input" placeholder="-- cole sua script Roblox aqui&#10;print('hello')" spellcheck="false"></textarea></div>
+   <div class="row">
+    <div class="field" style="flex:1"><label>Script name</label><input id="name" class="input" value="protected_script"></div>
+   </div>
+   <div class="row">
+    <div class="field" style="flex:1"><label>Encryption key</label><input id="key" class="input" value="u6LMTIbManwPWbEs" spellcheck="false"></div>
+    <button class="mini" id="genkey" style="margin-top:23px">Generate</button>
+   </div>
+
+   <div class="field"><label>Platform</label><div class="platforms" id="platforms">
+    <div class="plat">Lua</div><div class="plat">FiveM</div><div class="plat">GMod</div><div class="plat on">Roblox</div>
+   </div></div>
+
+   <div class="field"><label>Protection level</label>
+    <div class="levels" id="levels">
+     <div class="level on" data-preset="light"><div class="bars one"><i></i><i></i><i></i></div><div class="check">✓</div><b>Light</b><span class="chip">XOR</span><span class="chip">BASE64</span></div>
+     <div class="level" data-preset="standard"><div class="bars two"><i></i><i></i><i></i></div><div class="check">✓</div><b>Standard</b><span class="chip">XOR</span><span class="chip">CAESAR</span><span class="chip">BASE64</span></div>
+     <div class="level" data-preset="heavy"><div class="bars"><i></i><i></i><i></i></div><div class="check">✓</div><b>Heavy</b><span class="chip">XOR</span><span class="chip">CAESAR</span><span class="chip">REVERSE</span><span class="chip">BASE64</span></div>
     </div>
-  </section>
+   </div>
 
-  <footer>Sky Cipher · AES-like XOR keystream + checksum FNV · funciona em GitHub Pages</footer>
+   <div class="advanced">
+    <div class="advanced-head" id="advHead">
+     <div class="adv-title"><small>ADVANCED</small><b>Custom encryption layers</b></div>
+     <div class="layers-count" id="layerCount">2 LAYERS ▾</div>
+    </div>
+    <div class="custom" id="custom">
+     <div class="cc on" data-layer="xor">XOR</div>
+     <div class="cc" data-layer="caesar">CAESAR</div>
+     <div class="cc" data-layer="reverse">REVERSE</div>
+     <div class="cc" data-layer="rotate">ROTATE</div>
+     <div class="cc on" data-layer="base64">BASE64</div>
+    </div>
+   </div>
+
+   <button class="big" id="encrypt">▣ Encrypt script <span class="coin">◈ 1</span></button>
+   <div class="msg" id="msg"></div>
+  </div>
+ </main>
+
+ <section class="out">
+  <div class="out-card">
+   <div class="out-head">
+    <b>OUTPUT</b>
+    <div class="tabs">
+     <div class="tb on" data-v="payload">Payload</div>
+     <div class="tb" data-v="loader">Loader</div>
+     <div class="tb" data-v="check">Verify</div>
+    </div>
+   </div>
+
+   <div class="view on" id="v-payload"><pre id="blobOut">// encrypted payload aparece aqui</pre></div>
+   <div class="view" id="v-loader"><pre id="loaderOut">-- loader Lua aparece aqui</pre></div>
+   <div class="view" id="v-check">
+    <div class="check-input">
+     <textarea id="checkBlob" placeholder="cole o payload aqui" spellcheck="false"></textarea>
+     <input id="checkKey" value="u6LMTIbManwPWbEs" spellcheck="false">
+     <button class="mini" id="verifyBtn">Descriptografar</button>
+     <pre id="checkOut">// código original aparece aqui</pre>
+    </div>
+   </div>
+
+   <div class="chips">
+    <div class="chipbox"><div><small>PROTECTION</small><span id="chipLayers">xor – base64</span></div><button class="cp" id="copyLayers">copiar</button></div>
+    <div class="chipbox"><div><small>KEY</small><span id="chipKey">u6LMTIbManwPWbEs</span></div><button class="cp" id="copyKey">copiar</button></div>
+    <div class="chipbox"><button class="cp" id="copyAll">copiar tudo</button><button class="cp" id="download">baixar .lua</button></div>
+   </div>
+  </div>
+ </section>
 </div>
+<footer>SkyCipher · formato LuaCoder compatível · xor, caesar, reverse, rotate, base64</footer>
 
 <script>
 (function(){
-  "use strict";
-  const $ = id => document.getElementById(id);
-  const encoder = new TextEncoder();
-  const decoder = new TextDecoder();
-  const MASK = 0xFFFFFFFF;
+"use strict";
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(), dec=new TextDecoder();
+const ORDER=["xor","caesar","reverse","rotate","base64"];
+const PRESETS={light:["xor","base64"],standard:["xor","caesar","base64"],heavy:["xor","caesar","reverse","base64"]};
 
-  function hashBytes(bytes){
-    let h = 0x811c9dc5;
-    for(let i=0;i<bytes.length;i++){
-      h ^= (bytes[i] & 0xff);
-      h ^= (h << 5) & MASK; h >>>= 0;
-      h ^= h >>> 7;
-      h ^= (h << 3) & MASK; h >>>= 0;
-      h = (h + 0x9e3779b9) >>> 0;
-    }
-    return h >>> 0;
-  }
+function toB64(bytes){let s="";for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return btoa(s);}
+function fromB64(t){const r=atob(String(t).replace(/[^A-Za-z0-9+/=]/g,""));const o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;}
+function cleanKey(k){return String(k||"").replace(/[^A-Za-z0-9]/g,"");}
 
-  function xorshift(s){
-    s ^= (s << 13) & MASK; s >>>= 0;
-    s ^= s >>> 17;
-    s ^= (s << 5) & MASK; s >>>= 0;
-    return s >>> 0;
-  }
+function applyLayers(bytes,layers,key,encrypt){
+ let data=Uint8Array.from(bytes);
+ const kb=Array.from(enc.encode(key));
+ const shift=kb.reduce((a,b)=>(a+b)%256,0);
+ const order=encrypt?layers:[...layers].reverse();
+ for(const l of order){
+  if(l==="xor"){ for(let i=0;i<data.length;i++)data[i]=data[i]^kb[i%kb.length]; }
+  else if(l==="caesar"){ for(let i=0;i<data.length;i++)data[i]=encrypt?(data[i]-shift+256)%256:(data[i]+shift)%256; }
+  else if(l==="reverse"){ data=Uint8Array.from(data).reverse(); }
+  else if(l==="rotate"){ if(data.length>0){const a=shift%data.length;if(a){data=encrypt?Uint8Array.from([...data.slice(a),...data.slice(0,a)]):Uint8Array.from([...data.slice(data.length-a),...data.slice(0,data.length-a)]);}} }
+  else if(l==="base64"){ data=encrypt?Uint8Array.from(enc.encode(toB64(data))):fromB64(dec.decode(data)); }
+ }
+ return data;
+}
+function encryptLua(src,key,layers){return toB64(applyLayers(enc.encode(src),layers,key,true));}
+function decryptLua(payload,key,layers){return dec.decode(applyLayers(fromB64(payload),layers,key,false));}
 
-  function toB64(bytes){
-    let str = "";
-    for(let i=0;i<bytes.length;i++) str += String.fromCharCode(bytes[i]);
-    return btoa(str);
-  }
+function buildLoader(blob,key,layers){
+const lit="{"+layers.map(l=>'"'+l+'"').join(", ")+"}";
+return `-- LuaCoder-compatible Protected Script
+-- Name: protected_script
+-- Layers: ${layers.join(" → ")}
+-- Do not edit below this line.
 
-  function fromB64(text){
-    const raw = atob(String(text).replace(/\s/g,""));
-    const out = new Uint8Array(raw.length);
-    for(let i=0;i<raw.length;i++) out[i] = raw.charCodeAt(i);
-    return out;
-  }
+local __LC_KEY = "${key}"
+local __LC_PAYLOAD = "${blob}"
+local __LC_LAYERS = ${lit}
 
-  function cleanPass(p){
-    return String(p||"").replace(/[^A-Za-z0-9_-]/g,"");
-  }
+local function __lc_bxor(a, b)
+  local r, m = 0, 1
+  for _ = 0, 7 do
+    local x, y = a % 2, b % 2
+    if x ~= y then r = r + m end
+    a, b, m = math.floor(a / 2), math.floor(b / 2), m * 2
+  end
+  return r
+end
 
-  function encryptSource(source, password){
-    const plain = encoder.encode(source);
-    const salt = crypto.getRandomValues(new Uint8Array(8));
-    const check = hashBytes(plain);
-    let state = hashBytes([...encoder.encode(password), ...salt]);
-    const data = new Uint8Array(14 + plain.length);
-    data[0] = 1;
-    data.set(salt, 1);
-    for(let i=0;i<4;i++) data[10+i] = (check >>> (i*8)) & 0xff;
-    for(let i=0;i<plain.length;i++){
-      state = xorshift(state);
-      data[14+i] = (plain[i] ^ (state & 0xff)) & 0xff;
-    }
-    return toB64(data);
-  }
+local function __lc_xor(data, key)
+  local out, keyLength = {}, #key
+  if keyLength == 0 then return data end
+  for index = 1, #data do
+    out[index] = string.char(__lc_bxor(
+      string.byte(data, index),
+      string.byte(key, ((index - 1) % keyLength) + 1)
+    ))
+  end
+  return table.concat(out)
+end
 
-  function decryptBlob(blob, password){
-    const data = fromB64(blob);
-    if(data.length < 14 || data[0] !== 1) throw new Error("blob inválido");
-    const salt = data.slice(1,9);
-    let expected = 0;
-    for(let i=3;i>=0;i--) expected = expected*256 + data[10+i];
-    let state = hashBytes([...encoder.encode(password), ...salt]);
-    const out = new Uint8Array(data.length-14);
-    for(let i=0;i<out.length;i++){
-      state = xorshift(state);
-      out[i] = (data[14+i] ^ (state & 0xff)) & 0xff;
-    }
-    if(hashBytes(out) !== expected) throw new Error("senha incorreta ou blob alterado");
-    return decoder.decode(out);
-  }
+local function __lc_caesar_inv(data, key)
+  local shift = 0
+  for index = 1, #key do shift = (shift + string.byte(key, index)) % 256 end
+  local out = {}
+  for index = 1, #data do out[index] = string.char((string.byte(data, index) + shift) % 256) end
+  return table.concat(out)
+end
 
-  function buildLoader(blob, password){
-    return `-- Sky Cipher Loader · gerado no GitHub Pages
--- cole este código no pastebin e execute no Roblox
-local BLOB = "${blob}"
-local PASSWORD = "${password}"
+local function __lc_reverse(data) return string.reverse(data) end
 
-local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-local decodeTable = {}
-for i = 1, #B64 do decodeTable[string.sub(B64, i, i)] = i - 1 end
+local function __lc_rotate_inv(data, key)
+  local amount = 0
+  for index = 1, #key do amount = (amount + string.byte(key, index)) % math.max(#data, 1) end
+  if #data == 0 or amount == 0 then return data end
+  amount = amount % #data
+  return string.sub(data, #data - amount + 1) .. string.sub(data, 1, #data - amount)
+end
 
-local function FromBase64(s)
-    s = string.gsub(s, "%s", "")
-    s = string.gsub(s, "=", "")
-    local out, buf, bits = {}, 0, 0
-    for i = 1, #s do
-        local v = decodeTable[string.sub(s, i, i)]
-        if v then
-            buf = buf * 64 + v
-            bits += 6
-            if bits >= 8 then
-                bits -= 8
-                out[#out + 1] = string.char(math.floor(buf / (2 ^ bits)) % 256)
-                buf = buf % (2 ^ bits)
-            end
-        end
+local __lc_b64chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local __lc_b64lookup = {}
+for index = 1, #__lc_b64chars do __lc_b64lookup[string.sub(__lc_b64chars, index, index)] = index - 1 end
+
+local function __lc_b64dec(data)
+  data = string.gsub(data, "[^" .. __lc_b64chars .. "=]", "")
+  local out, buffer, bits = {}, 0, 0
+  for index = 1, #data do
+    local char = string.sub(data, index, index)
+    if char == "=" then break end
+    local value = __lc_b64lookup[char]
+    if value == nil then error("Invalid Base64 payload", 0) end
+    buffer = buffer * 64 + value
+    bits = bits + 6
+    if bits >= 8 then
+      bits = bits - 8
+      local byte = math.floor(buffer / (2 ^ bits))
+      buffer = buffer % (2 ^ bits)
+      out[#out + 1] = string.char(byte)
     end
-    return table.concat(out)
+  end
+  return table.concat(out)
 end
 
-local function HashBytes(bytes)
-    local h = 0x811c9dc5
-    for i = 1, #bytes do
-        h = bit32.bxor(h, string.byte(bytes, i))
-        h = bit32.bxor(h, bit32.lshift(h, 5))
-        h = bit32.bxor(h, bit32.rshift(h, 7))
-        h = bit32.bxor(h, bit32.lshift(h, 3))
-        h = (h + 0x9e3779b9) % 4294967296
+local __lc_ops = {
+  xor = function(data, key) return __lc_xor(data, key) end,
+  caesar = function(data, key) return __lc_caesar_inv(data, key) end,
+  reverse = function(data) return __lc_reverse(data) end,
+  rotate = function(data, key) return __lc_rotate_inv(data, key) end,
+  base64 = function(data) return __lc_b64dec(data) end,
+}
+
+local function __lc_decrypt(payload, key, layers)
+  local data = payload
+  for index = #layers, 1, -1 do
+    local layer = layers[index]
+    local op = __lc_ops[layer]
+    if not op then error("Unsupported encryption layer: " .. tostring(layer), 0) end
+    if layer == "reverse" then
+      data = op(data)
+    elseif layer == "base64" then
+      data = op(data)
+    else
+      data = op(data, key)
     end
-    return h
+  end
+  return data
 end
 
-local function Xorshift(s)
-    s = bit32.bxor(s, bit32.lshift(s, 13))
-    s = bit32.bxor(s, bit32.rshift(s, 17))
-    s = bit32.bxor(s, bit32.lshift(s, 5))
-    return s
+local function __lc_b64(payload)
+  local chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+  local lookup = {}
+  for index = 1, #chars do lookup[string.sub(chars, index, index)] = index - 1 end
+  payload = string.gsub(payload, "[^" .. chars .. "=]", "")
+  local out, buffer, bits = {}, 0, 0
+  for index = 1, #payload do
+    local char = string.sub(payload, index, index)
+    if char == "=" then break end
+    local value = lookup[char]
+    if value == nil then error("Invalid encrypted payload", 0) end
+    buffer = buffer * 64 + value
+    bits = bits + 6
+    if bits >= 8 then
+      bits = bits - 8
+      local byte = math.floor(buffer / (2 ^ bits))
+      buffer = buffer % (2 ^ bits)
+      out[#out + 1] = string.char(byte)
+    end
+  end
+  return table.concat(out)
 end
 
-local data = FromBase64(BLOB)
-assert(#data >= 14 and string.byte(data, 1) == 1, "blob inválido")
-local salt = string.sub(data, 2, 9)
-local expected = 0
-for i = 4, 1, -1 do
-    expected = expected * 256 + string.byte(data, 10 + i - 1)
-end
-
-local state = HashBytes(PASSWORD .. salt)
-local out = {}
-for i = 15, #data do
-    state = Xorshift(state)
-    out[#out + 1] = string.char(bit32.bxor(string.byte(data, i), bit32.band(state, 0xFF)))
-end
-
-local source = table.concat(out)
-assert(HashBytes(source) == expected, "senha incorreta ou blob alterado")
-loadstring(source)()
+local __lc_loader = loadstring
+if not __lc_loader then error("loadstring is unavailable in this Roblox context.", 0) end
+local __lc_source = __lc_decrypt(__lc_b64(__LC_PAYLOAD), __LC_KEY, __LC_LAYERS)
+local __lc_fn, __lc_err = __lc_loader(__lc_source, "@protected_script")
+if not __lc_fn then error(__lc_err or "Failed to load protected script", 0) end
+__lc_fn()
 `;
-  }
+}
 
-  function setStatus(el, msg, ok){
-    el.textContent = msg;
-    el.className = "status " + (ok ? "ok" : "err");
-  }
+let currentLayers=["xor","base64"];
+function syncLayers(){
+ const sel=ORDER.filter(l=>$("#custom").querySelector('.cc[data-layer="'+l+'"]').classList.contains("on"));
+ currentLayers=sel;
+ $("#layerCount").textContent=sel.length+" LAYERS ▾";
+ $("#chipLayers").textContent=sel.join(" – ");
+}
+function setPreset(name){
+ currentLayers=[...PRESETS[name]];
+ $("#custom").querySelectorAll(".cc").forEach(c=>c.classList.toggle("on",currentLayers.includes(c.dataset.layer)));
+ $("#levels").querySelectorAll(".level").forEach(l=>l.classList.toggle("on",l.dataset.preset===name));
+ syncLayers();
+}
+function view(n){
+ document.querySelectorAll(".tb").forEach(t=>t.classList.toggle("on",t.dataset.v===n));
+ document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+ $("v-"+n).classList.add("on");
+}
+function msg(t,err){ const m=$("msg"); m.textContent=t; m.className="msg"+(err?" err":""); }
+function copy(t){ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(()=>old(t)); else old(t); }
+function old(t){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();}
 
-  function copyText(text){
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).catch(()=>fallbackCopy(text));
-    }else fallbackCopy(text);
-  }
-  function fallbackCopy(text){
-    const ta = document.createElement("textarea");
-    ta.value = text; document.body.appendChild(ta); ta.select();
-    document.execCommand("copy"); ta.remove();
-  }
+$("#levels").querySelectorAll(".level").forEach(l=>l.onclick=()=>setPreset(l.dataset.preset));
+$("#advHead").onclick=()=>$("#custom").classList.toggle("open");
+$("#custom").querySelectorAll(".cc").forEach(c=>c.onclick=()=>{
+ c.classList.toggle("on");
+ $("#levels").querySelectorAll(".level").forEach(l=>l.classList.remove("on"));
+ syncLayers();
+});
+$("#platforms").querySelectorAll(".plat").forEach(p=>p.onclick=()=>{
+ $("#platforms").querySelectorAll(".plat").forEach(x=>x.classList.remove("on"));
+ p.classList.add("on");
+});
+$(".tb") && document.querySelectorAll(".tb").forEach(t=>t.onclick=()=>view(t.dataset.v));
+$("#genkey").onclick=()=>{
+ const a="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+ const r=crypto.getRandomValues(new Uint8Array(16));
+ let s="";for(let i=0;i<r.length;i++)s+=a[r[i]%a.length];
+ $("#key").value=s; $("#checkKey").value=s;
+};
+syncLayers();
 
-  const SRC_KEY = "skycipher_history";
-  function loadHistory(){
-    try{ return JSON.parse(localStorage.getItem(SRC_KEY) || "[]"); }
-    catch(e){ return []; }
-  }
-  function saveHistoryAll(list){
-    localStorage.setItem(SRC_KEY, JSON.stringify(list));
-    renderHistory();
-  }
-  function renderHistory(){
-    const list = loadHistory();
-    const host = $("historyList");
-    if(!list.length){ host.innerHTML = '<div class="empty">nenhum salvamento ainda.</div>'; return; }
-    host.innerHTML = "";
-    list.forEach((item, idx) => {
-      const row = document.createElement("div");
-      row.className = "history-item";
-      const name = document.createElement("div");
-      name.className = "name";
-      name.textContent = item.name;
-      const date = document.createElement("div");
-      date.className = "date";
-      date.textContent = item.date;
-      const load = document.createElement("button");
-      load.className = "ghost sm"; load.textContent = "carregar";
-      load.onclick = () => {
-        $("blobOut").textContent = item.blob;
-        $("loaderOut").textContent = buildLoader(item.blob, item.pass);
-        $("password").value = item.pass;
-        $("checkPass").value = item.pass;
-        showTab("blob");
-      };
-      const cp = document.createElement("button");
-      cp.className = "ghost sm"; cp.textContent = "copiar loader";
-      cp.onclick = () => copyText(buildLoader(item.blob, item.pass));
-      const del = document.createElement("button");
-      del.className = "red sm"; del.textContent = "x";
-      del.onclick = () => {
-        const all = loadHistory(); all.splice(idx,1); saveHistoryAll(all);
-      };
-      row.append(name, date, load, cp, del);
-      host.appendChild(row);
-    });
-  }
-
-  function showTab(name){
-    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-    $("p-" + name).classList.add("active");
-  }
-
-  function updateSourceInfo(){
-    const v = $("source").value;
-    $("srcInfo").textContent = v.length + " caracteres · " + (v.split("\n").length) + " linhas";
-  }
-
-  let lastBlob = "";
-  let lastPass = "";
-
-  $("source").addEventListener("input", updateSourceInfo);
-  updateSourceInfo();
-
-  $("file").addEventListener("change", e => {
-    const f = e.target.files[0];
-    if(!f) return;
-    const r = new FileReader();
-    r.onload = () => { $("source").value = String(r.result); updateSourceInfo(); };
-    r.readAsText(f);
-  });
-
-  const dz = $("source");
-  dz.addEventListener("dragover", e => e.preventDefault());
-  dz.addEventListener("drop", e => {
-    e.preventDefault();
-    const f = e.dataTransfer.files[0];
-    if(!f) return;
-    const r = new FileReader();
-    r.onload = () => { dz.value = String(r.result); updateSourceInfo(); };
-    r.readAsText(f);
-  });
-
-  $("compactBtn").onclick = () => {
-    const src = $("source").value;
-    const compacted = src.split(/\r?\n/)
-      .map(l => l.trim())
-      .filter(l => l.length && !l.startsWith("--"))
-      .join("\n");
-    $("source").value = compacted;
-    updateSourceInfo();
-  };
-
-  $("clearBtn").onclick = () => { $("source").value = ""; updateSourceInfo(); };
-
-  $("genPass").onclick = () => {
-    const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    const arr = crypto.getRandomValues(new Uint8Array(16));
-    let out = "";
-    for(let i=0;i<arr.length;i++) out += abc[arr[i] % abc.length];
-    $("password").value = out;
-  };
-
-  $("encryptBtn").onclick = () => {
-    const src = $("source").value;
-    const pass = cleanPass($("password").value);
-    if(!src.trim()){ setStatus($("status"), "cole um script primeiro.", false); return; }
-    if(!pass){ setStatus($("status"), "a senha não pode ficar vazia.", false); return; }
-    $("password").value = pass;
-    try{
-      lastBlob = encryptSource(src, pass);
-      lastPass = pass;
-      $("blobOut").textContent = lastBlob;
-      $("loaderOut").textContent = buildLoader(lastBlob, lastPass);
-      setStatus($("status"), "ok · " + src.length + " bytes criptografados · " + lastBlob.length + " chars no blob.", true);
-      showTab("blob");
-    }catch(err){
-      setStatus($("status"), "erro: " + err.message, false);
-    }
-  };
-
-  $("copyBlob").onclick = () => { if(lastBlob) copyText(lastBlob); };
-  $("copyLoader").onclick = () => { if(lastBlob) copyText($("loaderOut").textContent); };
-
-  $("downloadLoader").onclick = () => {
-    const code = $("loaderOut").textContent;
-    if(!code.startsWith("-- Sky Cipher")) return;
-    const url = URL.createObjectURL(new Blob([code], {type:"text/plain"}));
-    const a = document.createElement("a");
-    a.href = url; a.download = "sky_cipher_loader.lua";
-    document.body.appendChild(a); a.click(); a.remove();
-    URL.revokeObjectURL(url);
-  };
-
-  $("saveHistory").onclick = () => {
-    if(!lastBlob){ setStatus($("status"), "cripografe algo antes de salvar.", false); return; }
-    const all = loadHistory();
-    all.unshift({
-      name: $("entryName").value.trim() || ("loader " + new Date().toLocaleTimeString("pt-BR")),
-      blob: lastBlob,
-      pass: lastPass,
-      date: new Date().toLocaleString("pt-BR")
-    });
-    saveHistoryAll(all.slice(0,30));
-    setStatus($("status"), "salvo no histórico local.", true);
-  };
-
-  $("verifyBtn").onclick = () => {
-    try{
-      const plain = decryptBlob($("checkBlob").value, cleanPass($("checkPass").value));
-      $("verifyOut").textContent = plain;
-      setStatus($("verifyStatus"), "checksum ok · " + plain.length + " caracteres recuperados.", true);
-    }catch(err){
-      $("verifyOut").textContent = "// falha: " + err.message;
-      setStatus($("verifyStatus"), err.message, false);
-    }
-  };
-
-  document.querySelectorAll(".tab").forEach(t => {
-    t.onclick = () => showTab(t.dataset.tab);
-  });
-
-  renderHistory();
+$("#encrypt").onclick=()=>{
+ const src=$("src").value, key=cleanKey($("key").value);
+ if(!src.trim()){msg("cole uma script primeiro.",true);return;}
+ if(!key){msg("chave vazia.",true);return;}
+ if(!currentLayers.length){msg("selecione ao menos uma camada.",true);return;}
+ $("#key").value=key; $("#checkKey").value=key;
+ try{
+  const payload=encryptLua(src,key,currentLayers);
+  if(decryptLua(payload,key,currentLayers)!==src)throw new Error("auto-teste falhou");
+  const loader=buildLoader(payload,key,currentLayers);
+  $("blobOut").textContent=payload;
+  $("loaderOut").textContent=loader;
+  $("checkBlob").value=payload;
+  $("#chipKey").textContent=key;
+  msg("ok · "+src.length+" bytes · "+currentLayers.join(" → "));
+  view("payload");
+ }catch(e){msg("erro: "+e.message,true);}
+};
+$("#verifyBtn").onclick=()=>{
+ try{
+  const out=decryptLua($("checkBlob").value,cleanKey($("checkKey").value),currentLayers);
+  $("checkOut").textContent=out;
+ }catch(e){$("checkOut").textContent="// falha: "+e.message;}
+};
+$("#copyLayers").onclick=()=>copy($("#chipLayers").textContent);
+$("#copyKey").onclick=()=>copy($("#chipKey").textContent);
+$("#copyAll").onclick=()=>copy($("loaderOut").textContent);
+$("#download").onclick=()=>{
+ const code=$("loaderOut").textContent;
+ if(!code.startsWith("-- LuaCoder-compatible"))return;
+ const u=URL.createObjectURL(new Blob([code],{type:"text/plain"}));
+ const a=document.createElement("a");a.href=u;a.download="protected_script.lua";
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);
+};
 })();
 </script>
 </body>
