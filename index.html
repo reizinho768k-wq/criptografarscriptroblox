@@ -7,9 +7,8 @@
 <style>
 :root{--bg:#0d0d10;--panel:#151519;--card:#1b1b21;--line:#2a2a33;--text:#ececf1;--muted:#9191a0;--orange:#ff8a3d;--orange2:#ff6b2c;--green:#00ffaa;--red:#ff5068}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:13px}
-body::before{content:"";position:fixed;inset:0;background:linear-gradient(rgba(255,138,61,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,138,61,.025) 1px,transparent 1px);background-size:32px 32px;pointer-events:none}
-.wrap{position:relative;max-width:1180px;margin:0 auto;padding:26px 18px 50px}
+body{font-family:"Segoe UI",system-ui,sans-serif;background-color:var(--bg);background-image:linear-gradient(rgba(255,138,61,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,138,61,.025) 1px,transparent 1px);background-size:32px 32px;color:var(--text);min-height:100vh;font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 18px 50px}
 header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
 .logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(145deg,#3b82f6,#1d4ed8);display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff}
 header h1{font-size:22px;letter-spacing:.3px}
@@ -17,20 +16,20 @@ header p{color:var(--muted);font-size:12px;margin-top:2px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 18px 45px rgba(0,0,0,.3)}
 .card h2{font-size:11px;letter-spacing:2px;color:var(--orange);text-transform:uppercase;margin-bottom:14px}
-.card.full{grid-column:1/-1}
+.full{grid-column:1/-1;margin-top:16px}
 label{display:block;font-size:11px;color:var(--muted);margin:12px 0 6px}
-input,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 13px;font-size:12px;outline:none}
-input:focus,textarea:focus{border-color:var(--orange)}
+input[type=text],textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 13px;font-size:12px;outline:none;font-family:inherit}
+input[type=text]:focus,textarea:focus{border-color:var(--orange)}
 textarea{min-height:140px;resize:vertical;line-height:1.6;font-family:Consolas,monospace}
 .row{display:flex;gap:10px;align-items:center}
-.row input{flex:1;min-width:0}
+.row input[type=text]{flex:1;min-width:0}
 .mini{padding:11px 14px;border-radius:10px;background:#26262e;color:var(--text);border:1px solid var(--line);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .layers{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.layer{padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:#a0a0ae;font-size:11px;font-weight:800;letter-spacing:1px;cursor:pointer;user-select:none}
-.layer.on{background:rgba(255,138,61,.14);border-color:var(--orange);color:var(--orange)}
+.layers label{display:flex;align-items:center;gap:7px;margin:0;padding:10px 13px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:#a0a0ae;font-size:11px;font-weight:800;letter-spacing:1px;cursor:pointer;user-select:none}
+.layers label:has(input:checked){background:rgba(255,138,61,.14);border-color:var(--orange);color:var(--orange)}
+.layers input{width:15px;height:15px;accent-color:var(--orange);cursor:pointer;margin:0}
 .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
-.big{flex:1;min-width:220px;padding:15px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#1a0e05;font-size:14px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-.big:hover{filter:brightness(1.07)}
+.big{flex:1;min-width:220px;padding:15px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#1a0e05;font-size:14px;font-weight:900;cursor:pointer}
 .big.alt{background:var(--card);border:1px solid var(--line);color:var(--text)}
 .msg{font-size:12px;color:var(--green);margin-top:12px;min-height:18px}
 .msg.err{color:var(--red)}
@@ -56,37 +55,37 @@ footer{text-align:center;color:#5f5f6b;font-size:10px;margin-top:22px}
   <label>Script code</label>
   <textarea id="src" placeholder="-- cole sua script Roblox aqui&#10;print('hello')" spellcheck="false"></textarea>
   <label>Script name</label>
-  <input id="name" value="protected_script" spellcheck="false">
+  <input type="text" id="name" value="protected_script" spellcheck="false">
   <label>Encryption key</label>
-  <div class="row"><input id="key" value="u6LMTIbManwPWbEs" spellcheck="false"><button class="mini" id="genkey">Generate</button></div>
-  <label>Encryption layers</label>
-  <div class="layers" id="layers">
-   <div class="layer on" data-layer="xor">XOR</div>
-   <div class="layer" data-layer="caesar">CAESAR</div>
-   <div class="layer" data-layer="reverse">REVERSE</div>
-   <div class="layer" data-layer="rotate">ROTATE</div>
-   <div class="layer on" data-layer="base64">BASE64</div>
+  <div class="row"><input type="text" id="key" value="u6LMTIbManwPWbEs" spellcheck="false"><button type="button" class="mini" onclick="SK.genkey()">Generate</button></div>
+  <label>Encryption layers (marque as que quer)</label>
+  <div class="layers">
+   <label><input type="checkbox" id="l_xor" checked> XOR</label>
+   <label><input type="checkbox" id="l_caesar"> CAESAR</label>
+   <label><input type="checkbox" id="l_reverse"> REVERSE</label>
+   <label><input type="checkbox" id="l_rotate"> ROTATE</label>
+   <label><input type="checkbox" id="l_base64" checked> BASE64</label>
   </div>
   <div class="actions">
-   <button class="big" id="encrypt">▣ Encrypt script</button>
-   <button class="big alt" id="test">Testar</button>
+   <button type="button" class="big" onclick="SK.encrypt()">▣ Encrypt script</button>
+   <button type="button" class="big alt" onclick="SK.test()">Testar</button>
   </div>
-  <div class="msg" id="msg"></div>
+  <div class="msg" id="msg">pronto para criptografar</div>
  </section>
 
  <section class="card">
   <h2>Output</h2>
   <div class="block">
-   <div class="block-head"><b>PAYLOAD</b><button class="cp" id="copyBlob">copiar</button></div>
+   <div class="block-head"><b>PAYLOAD</b><button type="button" class="cp" onclick="SK.copy('blobOut')">copiar</button></div>
    <pre id="blobOut">// payload aparece aqui</pre>
   </div>
   <div class="block">
-   <div class="block-head"><b>LOADER LUA</b><button class="cp" id="copyLoader">copiar</button><button class="cp" id="download">baixar .lua</button></div>
+   <div class="block-head"><b>LOADER LUA</b><button type="button" class="cp" onclick="SK.copy('loaderOut')">copiar</button><button type="button" class="cp" onclick="SK.download()">baixar .lua</button></div>
    <pre id="loaderOut">-- loader aparece aqui</pre>
   </div>
   <div class="chips">
    <div class="chip"><small>PROTECTION</small><span id="chipLayers">xor – base64</span></div>
-   <div class="chip"><small>KEY</small><span id="chipKey">u6LMTIbManwPWbEs</span><button class="cp" id="copyKey">copiar</button></div>
+   <div class="chip"><small>KEY</small><span id="chipKey">u6LMTIbManwPWbEs</span><button type="button" class="cp" onclick="SK.copyText(document.getElementById('chipKey').textContent)">copiar</button></div>
   </div>
  </section>
 </div>
@@ -96,47 +95,47 @@ footer{text-align:center;color:#5f5f6b;font-size:10px;margin-top:22px}
  <label>Payload</label>
  <textarea id="checkBlob" style="min-height:70px" placeholder="cole o payload aqui" spellcheck="false"></textarea>
  <label>Key</label>
- <input id="checkKey" value="u6LMTIbManwPWbEs" spellcheck="false">
- <div class="actions"><button class="mini" id="verifyBtn">Descriptografar</button></div>
+ <input type="text" id="checkKey" value="u6LMTIbManwPWbEs" spellcheck="false">
+ <div class="actions"><button type="button" class="mini" onclick="SK.verify()">Descriptografar</button></div>
  <div class="block"><pre id="checkOut">// código original aparece aqui</pre></div>
 </section>
 </div>
 <footer>SkyCipher · xor, caesar, reverse, rotate, base64 · saída idêntica ao formato LuaCoder</footer>
 
 <script>
-(function(){
-"use strict";
-const $=id=>document.getElementById(id);
-const enc=new TextEncoder(), dec=new TextDecoder();
-const ORDER=["xor","caesar","reverse","rotate","base64"];
+window.SK=(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const enc=new TextEncoder(), dec=new TextDecoder();
+ const DEF=[["xor","l_xor"],["caesar","l_caesar"],["reverse","l_reverse"],["rotate","l_rotate"],["base64","l_base64"]];
 
-function toB64(bytes){let s="";for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return btoa(s);}
-function fromB64(t){const r=atob(String(t).replace(/[^A-Za-z0-9+/=]/g,""));const o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;}
-function cleanKey(k){return String(k||"").replace(/[^A-Za-z0-9]/g,"");}
-function layers(){return ORDER.filter(l=>$("#layers").querySelector('.layer[data-layer="'+l+'"]').classList.contains("on"));}
+ function toB64(bytes){let s="";for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return btoa(s);}
+ function fromB64(t){const r=atob(String(t).replace(/[^A-Za-z0-9+/=]/g,""));const o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;}
+ function cleanKey(k){return String(k||"").replace(/[^A-Za-z0-9]/g,"");}
+ function list(){return DEF.filter(x=>$(x[1]).checked).map(x=>x[0]);}
 
-function applyLayers(bytes,list,key,encrypt){
- let data=Uint8Array.from(bytes);
- const kb=Array.from(enc.encode(key));
- const shift=kb.reduce((a,b)=>(a+b)%256,0);
- const order=encrypt?list:[...list].reverse();
- for(const l of order){
-  if(l==="xor"){for(let i=0;i<data.length;i++)data[i]=data[i]^kb[i%kb.length];}
-  else if(l==="caesar"){for(let i=0;i<data.length;i++)data[i]=encrypt?(data[i]-shift+256)%256:(data[i]+shift)%256;}
-  else if(l==="reverse"){data=Uint8Array.from(data).reverse();}
-  else if(l==="rotate"){if(data.length){const a=shift%data.length;if(a)data=encrypt?Uint8Array.from([...data.slice(a),...data.slice(0,a)]):Uint8Array.from([...data.slice(data.length-a),...data.slice(0,data.length-a)]);}}
-  else if(l==="base64"){data=encrypt?Uint8Array.from(enc.encode(toB64(data))):fromB64(dec.decode(data));}
+ function applyLayers(bytes,ls,key,encrypt){
+  let data=Uint8Array.from(bytes);
+  const kb=Array.from(enc.encode(key));
+  const shift=kb.reduce((a,b)=>(a+b)%256,0);
+  const order=encrypt?ls:ls.slice().reverse();
+  for(const l of order){
+   if(l==="xor"){for(let i=0;i<data.length;i++)data[i]=data[i]^kb[i%kb.length];}
+   else if(l==="caesar"){for(let i=0;i<data.length;i++)data[i]=encrypt?(data[i]-shift+256)%256:(data[i]+shift)%256;}
+   else if(l==="reverse"){data=Uint8Array.from(data).reverse();}
+   else if(l==="rotate"){if(data.length){const a=shift%data.length;if(a)data=encrypt?Uint8Array.from([...data.slice(a),...data.slice(0,a)]):Uint8Array.from([...data.slice(data.length-a),...data.slice(0,data.length-a)]);}}
+   else if(l==="base64"){data=encrypt?Uint8Array.from(enc.encode(toB64(data))):fromB64(dec.decode(data));}
+  }
+  return data;
  }
- return data;
-}
-function encryptLua(src,key,list){return toB64(applyLayers(enc.encode(src),list,key,true));}
-function decryptLua(payload,key,list){return dec.decode(applyLayers(fromB64(payload),list,key,false));}
+ function encryptLua(src,key,ls){return toB64(applyLayers(enc.encode(src),ls,key,true));}
+ function decryptLua(blob,key,ls){return dec.decode(applyLayers(fromB64(blob),ls,key,false));}
 
-function buildLoader(blob,key,list){
-const lit="{"+list.map(l=>'"'+l+'"').join(", ")+"}";
-return `-- LuaCoder-compatible Protected Script
+ function buildLoader(blob,key,ls){
+  const lit="{"+ls.map(l=>'"'+l+'"').join(", ")+"}";
+  return `-- LuaCoder-compatible Protected Script
 -- Name: protected_script
--- Layers: ${list.join(" → ")}
+-- Layers: ${ls.join(" → ")}
 -- Do not edit below this line.
 
 local __LC_KEY = "${key}"
@@ -262,69 +261,68 @@ local __lc_fn, __lc_err = __lc_loader(__lc_source, "@protected_script")
 if not __lc_fn then error(__lc_err or "Failed to load protected script", 0) end
 __lc_fn()
 `;
-}
+ }
 
-function msg(t,err){const m=$("msg");m.textContent=t;m.className="msg"+(err?" err":"");}
-function copy(t){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(()=>old(t));else old(t);}
-function old(t){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();}
-function updateChips(){const l=layers();$("#chipLayers").textContent=l.join(" – ");$("#chipKey").textContent=$("key").value;}
+ function say(t,err){const m=$("msg");m.textContent=t;m.className="msg"+(err?" err":"");}
+ function chips(){const ls=list();$("chipLayers").textContent=ls.join(" – ");$("chipKey").textContent=$("key").value;}
+ DEF.forEach(x=>$(x[1]).addEventListener("change",chips));
+ $("key").addEventListener("input",chips);
+ chips();
 
-$("#layers").querySelectorAll(".layer").forEach(b=>b.onclick=()=>{b.classList.toggle("on");updateChips();});
-$("#key").addEventListener("input",updateChips);
-$("#genkey").onclick=()=>{
- const a="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
- const r=crypto.getRandomValues(new Uint8Array(16));
- let s="";for(let i=0;i<r.length;i++)s+=a[r[i]%a.length];
- $("key").value=s;$("checkKey").value=s;updateChips();
-};
-updateChips();
+ function run(){
+  const src=$("src").value, key=cleanKey($("key").value), ls=list();
+  if(!src.trim()){say("cole uma script primeiro.",true);return null;}
+  if(!key){say("chave vazia.",true);return null;}
+  if(!ls.length){say("marque ao menos uma camada.",true);return null;}
+  $("key").value=key;
+  try{
+   const payload=encryptLua(src,key,ls);
+   if(decryptLua(payload,key,ls)!==src)throw new Error("auto-teste falhou");
+   return {payload:payload,loader:buildLoader(payload,key,ls),key:key,ls:ls};
+  }catch(e){say("erro: "+e.message,true);return null;}
+ }
 
-function run(){
- const src=$("src").value,key=cleanKey($("key").value),list=layers();
- if(!src.trim()){msg("cole uma script primeiro.",true);return null;}
- if(!key){msg("chave vazia.",true);return null;}
- if(!list.length){msg("selecione ao menos uma camada.",true);return null;}
- $("key").value=key;
- try{
-  const payload=encryptLua(src,key,list);
-  if(decryptLua(payload,key,list)!==src)throw new Error("auto-teste falhou");
-  return {payload,loader:buildLoader(payload,key,list),key,list};
- }catch(e){msg("erro: "+e.message,true);return null;}
-}
-
-$("#encrypt").onclick=()=>{
- const r=run(); if(!r)return;
- $("blobOut").textContent=r.payload;
- $("loaderOut").textContent=r.loader;
- $("checkBlob").value=r.payload;
- $("checkKey").value=r.key;
- updateChips();
- msg("ok · "+r.list.join(" → ")+" · payload e loader prontos.");
-};
-$("#test").onclick=()=>{
- const src="print('teste ok')",key=cleanKey($("key").value)||"testkey",list=layers();
- try{
-  const p=encryptLua(src,key,list);
-  const out=decryptLua(p,key,list);
-  msg(out===src?"teste ok · ida e volta funcionando":"teste falhou",out!==src);
- }catch(e){msg("teste falhou: "+e.message,true);}
-};
-$("#verifyBtn").onclick=()=>{
- try{
-  const out=decryptLua($("checkBlob").value,cleanKey($("checkKey").value),layers());
-  $("checkOut").textContent=out;
- }catch(e){$("checkOut").textContent="// falha: "+e.message;}
-};
-$("#copyBlob").onclick=()=>copy($("blobOut").textContent);
-$("#copyLoader").onclick=()=>copy($("loaderOut").textContent);
-$("#copyKey").onclick=()=>copy($("#chipKey").textContent);
-$("#download").onclick=()=>{
- const code=$("loaderOut").textContent;
- if(!code.startsWith("-- LuaCoder-compatible"))return;
- const u=URL.createObjectURL(new Blob([code],{type:"text/plain"}));
- const a=document.createElement("a");a.href=u;a.download="protected_script.lua";
- document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);
-};
+ return {
+  encrypt:function(){
+   const r=run(); if(!r)return;
+   $("blobOut").textContent=r.payload;
+   $("loaderOut").textContent=r.loader;
+   $("checkBlob").value=r.payload;
+   $("checkKey").value=r.key;
+   chips();
+   say("ok · "+r.ls.join(" → ")+" · payload e loader prontos.");
+  },
+  test:function(){
+   const src="print('teste ok')", key=cleanKey($("key").value)||"testkey", ls=list();
+   try{
+    const p=encryptLua(src,key,ls);
+    const out=decryptLua(p,key,ls);
+    say(out===src?"teste ok · ida e volta funcionando":"teste falhou",out!==src);
+   }catch(e){say("teste falhou: "+e.message,true);}
+  },
+  verify:function(){
+   try{
+    const out=decryptLua($("checkBlob").value,cleanKey($("checkKey").value),list());
+    $("checkOut").textContent=out;
+   }catch(e){$("checkOut").textContent="// falha: "+e.message;}
+  },
+  genkey:function(){
+   const a="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+   const r=crypto.getRandomValues(new Uint8Array(16));
+   let s="";for(let i=0;i<r.length;i++)s+=a[r[i]%a.length];
+   $("key").value=s;$("checkKey").value=s;chips();
+  },
+  copy:function(id){this.copyText($(id).textContent);},
+  copyText:function(t){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(()=>old(t));else old(t);},
+  download:function(){
+   const code=$("loaderOut").textContent;
+   if(!code.startsWith("-- LuaCoder-compatible"))return;
+   const u=URL.createObjectURL(new Blob([code],{type:"text/plain"}));
+   const a=document.createElement("a");a.href=u;a.download="protected_script.lua";
+   document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);
+  }
+ };
+ function old(t){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();}
 })();
 </script>
 </body>
