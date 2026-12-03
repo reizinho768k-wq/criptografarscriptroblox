@@ -3,16 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SkyCipher — Encrypt Code</title>
+<title>SkyCipher — Firebase Encrypt</title>
 <style>
 :root{--bg:#0d0d10;--panel:#151519;--card:#1b1b21;--line:#2a2a33;--text:#ececf1;--muted:#9191a0;--orange:#ff8a3d;--orange2:#ff6b2c;--green:#00ffaa;--red:#ff5068}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Segoe UI",system-ui,sans-serif;background-color:var(--bg);background-image:linear-gradient(rgba(255,138,61,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,138,61,.025) 1px,transparent 1px);background-size:32px 32px;color:var(--text);min-height:100vh;font-size:13px}
 .wrap{max-width:1180px;margin:0 auto;padding:26px 18px 50px}
-header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
 .logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(145deg,#3b82f6,#1d4ed8);display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff}
 header h1{font-size:22px;letter-spacing:.3px}
 header p{color:var(--muted);font-size:12px;margin-top:2px}
+.userbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.userbar span{font-size:11px;color:var(--muted)}
+button{cursor:pointer;border:0;border-radius:9px;padding:10px 13px;font-size:11px;font-weight:800}
+.gbtn{background:#fff;color:#1f1f24}
+.sbtn{background:#26262e;color:var(--text);border:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 18px 45px rgba(0,0,0,.3)}
 .card h2{font-size:11px;letter-spacing:2px;color:var(--orange);text-transform:uppercase;margin-bottom:14px}
@@ -23,31 +29,47 @@ input[type=text]:focus,textarea:focus{border-color:var(--orange)}
 textarea{min-height:140px;resize:vertical;line-height:1.6;font-family:Consolas,monospace}
 .row{display:flex;gap:10px;align-items:center}
 .row input[type=text]{flex:1;min-width:0}
-.mini{padding:11px 14px;border-radius:10px;background:#26262e;color:var(--text);border:1px solid var(--line);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+.mini{padding:11px 14px;border-radius:10px;background:#26262e;color:var(--text);border:1px solid var(--line);font-size:11px;font-weight:800;white-space:nowrap}
 .layers{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .layers label{display:flex;align-items:center;gap:7px;margin:0;padding:10px 13px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:#a0a0ae;font-size:11px;font-weight:800;letter-spacing:1px;cursor:pointer;user-select:none}
 .layers label:has(input:checked){background:rgba(255,138,61,.14);border-color:var(--orange);color:var(--orange)}
 .layers input{width:15px;height:15px;accent-color:var(--orange);cursor:pointer;margin:0}
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.preset{padding:8px 11px;border-radius:8px;background:#22222a;border:1px solid var(--line);color:#b9b9c5;font-size:10px;font-weight:800;cursor:pointer}
+.preset:hover{border-color:var(--orange);color:var(--orange)}
 .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
-.big{flex:1;min-width:220px;padding:15px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#1a0e05;font-size:14px;font-weight:900;cursor:pointer}
+.big{flex:1;min-width:200px;padding:15px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#1a0e05;font-size:14px;font-weight:900}
 .big.alt{background:var(--card);border:1px solid var(--line);color:var(--text)}
 .msg{font-size:12px;color:var(--green);margin-top:12px;min-height:18px}
 .msg.err{color:var(--red)}
 .block{margin-top:14px}
 .block-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;flex-wrap:wrap}
-.block-head b{font-size:11px;letter-spacing:1.5px;color:var(--text)}
+.block-head b{font-size:11px;letter-spacing:1.5px}
 pre{background:#0b0b0f;border:1px solid var(--line);border-radius:10px;padding:13px;font-family:Consolas,monospace;font-size:11px;color:#b9d8c9;white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto;line-height:1.5}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
 .chip{background:#101015;border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-family:Consolas,monospace;font-size:11px;color:#d5d5df}
 .chip small{font-family:"Segoe UI",sans-serif;font-size:8px;letter-spacing:1px;color:#777785;display:block;margin-bottom:3px}
 .cp{background:#22222a;border:1px solid var(--line);color:#bdbdc9;border-radius:6px;padding:5px 8px;font-size:10px;cursor:pointer}
+.proj{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;flex-wrap:wrap}
+.proj .nm{font-weight:700;flex:1;min-width:140px}
+.proj .meta{font-size:10px;color:var(--muted);font-family:Consolas,monospace}
 footer{text-align:center;color:#5f5f6b;font-size:10px;margin-top:22px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}
+summary{cursor:pointer;font-size:11px;color:var(--orange)}
+details pre{margin-top:10px;max-height:160px}
 @media(max-width:800px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div class="logo">S</div><div><h1>SkyCipher</h1><p>criptografa script Roblox · loader compatível com LuaCoder</p></div></header>
+<header>
+ <div class="brand"><div class="logo">S</div><div><h1>SkyCipher</h1><p>Firebase · Google login · projetos salvos</p></div></div>
+ <div class="userbar">
+  <span id="userLabel">conectando...</span>
+  <button type="button" class="gbtn" id="loginBtn">Entrar com Google</button>
+  <button type="button" class="sbtn" id="logoutBtn" style="display:none">Sair</button>
+ </div>
+</header>
 
 <div class="grid">
  <section class="card">
@@ -65,6 +87,12 @@ footer{text-align:center;color:#5f5f6b;font-size:10px;margin-top:22px}
    <label><input type="checkbox" id="l_reverse"> REVERSE</label>
    <label><input type="checkbox" id="l_rotate"> ROTATE</label>
    <label><input type="checkbox" id="l_base64" checked> BASE64</label>
+  </div>
+  <div class="presets">
+   <button type="button" class="preset" onclick="SK.preset('light')">Light</button>
+   <button type="button" class="preset" onclick="SK.preset('standard')">Standard</button>
+   <button type="button" class="preset" onclick="SK.preset('heavy')">Heavy</button>
+   <button type="button" class="preset" onclick="SK.preset('ultra')">Ultra</button>
   </div>
   <div class="actions">
    <button type="button" class="big" onclick="SK.encrypt()">▣ Encrypt script</button>
@@ -84,24 +112,32 @@ footer{text-align:center;color:#5f5f6b;font-size:10px;margin-top:22px}
    <pre id="loaderOut">-- loader aparece aqui</pre>
   </div>
   <div class="chips">
-   <div class="chip"><small>PROTECTION</small><span id="chipLayers">xor – base64</span><button type="button" class="cp" onclick="SK.copyText(document.getElementById('chipLayers').textContent,'camadas')">copiar</button></div>
+   <div class="chip"><small>PROTECTION</small><span id="chipLayers">xor – base64</span></div>
    <div class="chip"><small>KEY</small><span id="chipKey">u6LMTIbManwPWbEs</span><button type="button" class="cp" onclick="SK.copyText(document.getElementById('chipKey').textContent,'chave')">copiar</button></div>
   </div>
+  <div class="actions"><button type="button" class="mini" onclick="FB.save()" id="saveBtn" disabled>Salvar projeto (entre com Google)</button></div>
   <div class="msg" id="outMsg"></div>
  </section>
 </div>
 
 <section class="card full">
- <h2>Verify</h2>
- <label>Payload</label>
- <textarea id="checkBlob" style="min-height:70px" placeholder="cole o payload aqui" spellcheck="false"></textarea>
- <label>Key</label>
- <input type="text" id="checkKey" value="u6LMTIbManwPWbEs" spellcheck="false">
- <div class="actions"><button type="button" class="mini" onclick="SK.verify()">Descriptografar</button></div>
- <div class="block"><pre id="checkOut">// código original aparece aqui</pre></div>
+ <h2>Meus projetos</h2>
+ <div id="projList"><div class="meta">Entre com Google para ver seus projetos salvos.</div></div>
+ <div class="actions"><button type="button" class="mini" onclick="FB.refresh()">Atualizar lista</button></div>
+ <details>
+  <summary>Regras Firestore recomendadas</summary>
+  <pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/projects/{docId} {
+      allow read, write: if request.auth != null &amp;&amp; request.auth.uid == uid;
+    }
+  }
+}</pre>
+ </details>
 </section>
 </div>
-<footer>SkyCipher · xor, caesar, reverse, rotate, base64 · saída idêntica ao formato LuaCoder</footer>
+<footer>SkyCipher · Firebase Auth + Firestore · xor, caesar, reverse, rotate, base64</footer>
 
 <script>
 window.SK=(function(){
@@ -109,11 +145,13 @@ window.SK=(function(){
  const $=id=>document.getElementById(id);
  const enc=new TextEncoder(), dec=new TextDecoder();
  const DEF=[["xor","l_xor"],["caesar","l_caesar"],["reverse","l_reverse"],["rotate","l_rotate"],["base64","l_base64"]];
+ const PRESETS={light:["xor","base64"],standard:["xor","caesar","base64"],heavy:["xor","caesar","reverse","base64"],ultra:["xor","caesar","reverse","rotate","base64"]};
 
- function toB64(bytes){let s="";for(let i=0;i<bytes.length;i++)s+=String.fromCharCode(bytes[i]);return btoa(s);}
+ function toB64(b){let s="";for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
  function fromB64(t){const r=atob(String(t).replace(/[^A-Za-z0-9+/=]/g,""));const o=new Uint8Array(r.length);for(let i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;}
  function cleanKey(k){return String(k||"").replace(/[^A-Za-z0-9]/g,"");}
  function list(){return DEF.filter(x=>$(x[1]).checked).map(x=>x[0]);}
+ function setList(ls){DEF.forEach(x=>$(x[1]).checked=ls.indexOf(x[0])>=0);chips();}
 
  function applyLayers(bytes,ls,key,encrypt){
   let data=Uint8Array.from(bytes);
@@ -271,43 +309,24 @@ __lc_fn()
  $("key").addEventListener("input",chips);
  chips();
 
- function selectText(id){
-  const el=$(id);
-  const range=document.createRange();
-  range.selectNodeContents(el);
-  const sel=window.getSelection();
-  sel.removeAllRanges();
-  sel.addRange(range);
- }
+ function selectText(id){const el=$(id),range=document.createRange();range.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);}
  function oldCopy(t,label,id){
   try{
    const ta=document.createElement("textarea");
-   ta.value=t;
-   ta.style.position="fixed";
-   ta.style.top="0";
-   ta.style.left="0";
-   ta.style.width="2em";
-   ta.style.height="2em";
-   ta.style.opacity="0";
-   document.body.appendChild(ta);
-   ta.focus();ta.select();ta.setSelectionRange(0,t.length);
-   const ok=document.execCommand("copy");
-   document.body.removeChild(ta);
-   if(ok){outSay(label+" copiado.");return;}
+   ta.value=t;ta.style.position="fixed";ta.style.top="0";ta.style.left="0";
+   ta.style.width="2em";ta.style.height="2em";ta.style.opacity="0";
+   document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,t.length);
+   const ok=document.execCommand("copy");document.body.removeChild(ta);
+   if(ok){outSay((label||"texto")+" copiado.");return;}
   }catch(e){}
-  if(id){selectText(id);outSay("selecione o texto e use Ctrl+C.",true);}
-  else outSay("copia manual: selecione o texto.",true);
+  if(id){selectText(id);outSay("selecione e use Ctrl+C.",true);}
  }
  function copyText(t,label,id){
   if(navigator.clipboard&&navigator.clipboard.writeText){
-   try{
-    navigator.clipboard.writeText(t).then(()=>outSay(label+" copiado.")).catch(()=>oldCopy(t,label,id));
-    return;
-   }catch(e){}
+   try{navigator.clipboard.writeText(t).then(()=>outSay((label||"texto")+" copiado.")).catch(()=>oldCopy(t,label,id));return;}catch(e){}
   }
   oldCopy(t,label,id);
  }
-
  function run(){
   const src=$("src").value,key=cleanKey($("key").value),ls=list();
   if(!src.trim()){say("cole uma script primeiro.",true);return null;}
@@ -322,61 +341,152 @@ __lc_fn()
  }
 
  return {
+  preset:function(n){setList(PRESETS[n]||PRESETS.light);},
   encrypt:function(){
-   const r=run(); if(!r)return;
+   const r=run();if(!r)return;
    $("blobOut").textContent=r.payload;
    $("loaderOut").textContent=r.loader;
-   $("checkBlob").value=r.payload;
-   $("checkKey").value=r.key;
    chips();
    say("ok · "+r.ls.join(" → ")+" · payload e loader prontos.");
-   outSay("use copiar ou baixar ao lado.");
+   outSay("use copiar, baixar ou salvar projeto.");
   },
   test:function(){
    const src="print('teste ok')",key=cleanKey($("key").value)||"testkey",ls=list();
-   try{
-    const p=encryptLua(src,key,ls);
-    const out=decryptLua(p,key,ls);
-    say(out===src?"teste ok · ida e volta funcionando":"teste falhou",out!==src);
-   }catch(e){say("teste falhou: "+e.message,true);}
-  },
-  verify:function(){
-   try{
-    const out=decryptLua($("checkBlob").value,cleanKey($("checkKey").value),list());
-    $("checkOut").textContent=out;
-   }catch(e){$("checkOut").textContent="// falha: "+e.message;}
+   try{const p=encryptLua(src,key,ls),out=decryptLua(p,key,ls);say(out===src?"teste ok · ida e volta funcionando":"teste falhou",out!==src);}
+   catch(e){say("teste falhou: "+e.message,true);}
   },
   genkey:function(){
    const a="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-   const r=crypto.getRandomValues(new Uint8Array(16));
+   const r=crypto.getRandomValues(new Uint8Array(32));
    let s="";for(let i=0;i<r.length;i++)s+=a[r[i]%a.length];
-   $("key").value=s;$("checkKey").value=s;chips();
+   $("key").value=s;chips();
   },
-  copy:function(id,label){
-   const t=$(id).textContent;
-   if(!t||t.indexOf("aparece aqui")>=0){outSay("gere o loader primeiro.",true);return;}
-   copyText(t,label,id);
+  data:function(){
+   return {name:$("name").value||"protected_script",key:cleanKey($("key").value),layers:list(),
+    payload:$("blobOut").textContent,loader:$("loaderOut").textContent,source:$("src").value};
   },
+  load:function(p){
+   $("name").value=p.name||"protected_script";
+   $("key").value=p.key||"";
+   $("src").value=p.source||"";
+   setList(Array.isArray(p.layers)?p.layers:[]);
+   $("blobOut").textContent=p.payload||"";
+   $("loaderOut").textContent=p.loader||"";
+   say("projeto carregado: "+p.name);
+  },
+  copy:function(id,label){const t=$(id).textContent;if(!t||t.indexOf("aparece aqui")>=0){outSay("gere o loader primeiro.",true);return;}copyText(t,label,id);},
   copyText:function(t,label){copyText(t,label||"texto",null);},
   download:function(){
    const code=$("loaderOut").textContent;
    if(!code||code.indexOf("-- LuaCoder-compatible")!==0){outSay("gere o loader antes de baixar.",true);return;}
    try{
     const name=($("name").value||"protected_script").replace(/[^A-Za-z0-9_-]/g,"")||"protected_script";
-    const blob=new Blob([code],{type:"text/plain;charset=utf-8"});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");
-    a.style.display="none";
-    a.href=url;
-    a.download=name+".lua";
-    document.body.appendChild(a);
-    a.click();
+    const url=URL.createObjectURL(new Blob([code],{type:"text/plain;charset=utf-8"}));
+    const a=document.createElement("a");a.style.display="none";a.href=url;a.download=name+".lua";
+    document.body.appendChild(a);a.click();
     window.setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
     outSay("download iniciado: "+a.download);
    }catch(e){outSay("download falhou: "+e.message,true);}
   }
  };
 })();
+</script>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const firebaseConfig={
+ apiKey:"AIzaSyD6JpkwcrlUoD64Uxlgp1o7rhZ6kAYYc_A",
+ authDomain:"submais.firebaseapp.com",
+ databaseURL:"https://submais-default-rtdb.firebaseio.com",
+ projectId:"submais",
+ storageBucket:"submais.firebasestorage.app",
+ messagingSenderId:"1064377025",
+ appId:"1:1064377025:web:a88e0eb3da46f6b64bc89d8",
+ measurementId:"G-4GL40ZB7GF"
+};
+let auth=null,db=null,provider=null,uid=null,fs=null;
+
+try{
+ const [{initializeApp},{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged},fsm]=await Promise.all([
+  import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+  import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+  import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+ ]);
+ fs=fsm;
+ const app=initializeApp(firebaseConfig);
+ auth=getAuth(app);
+ db=fsm.getFirestore(app);
+ provider=new GoogleAuthProvider();
+ onAuthStateChanged(auth,function(user){
+  if(user){
+   uid=user.uid;
+   $("userLabel").textContent=user.email||user.displayName||"conectado";
+   $("loginBtn").style.display="none";
+   $("logoutBtn").style.display="";
+   $("saveBtn").disabled=false;
+   $("saveBtn").textContent="Salvar projeto";
+   refresh();
+  }else{
+   uid=null;
+   $("userLabel").textContent="não conectado";
+   $("loginBtn").style.display="";
+   $("logoutBtn").style.display="none";
+   $("saveBtn").disabled=true;
+   $("saveBtn").textContent="Salvar projeto (entre com Google)";
+   $("projList").innerHTML='<div class="meta">Entre com Google para ver seus projetos salvos.</div>';
+  }
+ });
+}catch(e){
+ $("userLabel").textContent="erro Firebase: "+e.message;
+}
+
+function ref(){return fs.collection(db,"users",uid,"projects");}
+
+async function refresh(){
+ const host=$("projList");
+ if(!uid||!fs)return;
+ host.textContent="";
+ try{
+  const snap=await fs.getDocs(ref());
+  if(snap.empty){host.innerHTML='<div class="meta">nenhum projeto salvo ainda.</div>';return;}
+  const docs=snap.docs.slice().sort((a,b)=>{
+   const da=a.data(),dbv=b.data();
+   const ta=da.createdAt&&da.createdAt.toMillis?da.createdAt.toMillis():0;
+   const tb=dbv.createdAt&&dbv.createdAt.toMillis?dbv.createdAt.toMillis():0;
+   return tb-ta;
+  });
+  docs.forEach(d=>{
+   const p=d.data();
+   const row=document.createElement("div");row.className="proj";
+   const nm=document.createElement("div");nm.className="nm";nm.textContent=p.name||"sem nome";
+   const meta=document.createElement("div");meta.className="meta";
+   meta.textContent=(p.key||"")+" · "+(p.layers||[]).join("+");
+   const load=document.createElement("button");load.type="button";load.className="cp";load.textContent="abrir";
+   load.onclick=()=>window.SK.load({name:p.name,key:p.key,layers:p.layers,payload:p.payload,loader:p.loader,source:p.source});
+   const del=document.createElement("button");del.type="button";del.className="cp";del.textContent="excluir";
+   del.onclick=async()=>{try{await fs.deleteDoc(fs.doc(db,"users",uid,"projects",d.id));refresh();}catch(e){$("outMsg").textContent="erro: "+e.message;}};
+   row.append(nm,meta,load,del);host.appendChild(row);
+  });
+ }catch(e){host.textContent="erro: "+e.message;}
+}
+
+async function save(){
+ if(!uid){$("outMsg").textContent="entre com Google antes de salvar.";return;}
+ const d=window.SK.data();
+ if(!d.payload||d.payload.indexOf("aparece aqui")>=0){$("outMsg").textContent="gere a criptografia antes de salvar.";return;}
+ try{
+  await fs.addDoc(ref(),{name:d.name,key:d.key,layers:d.layers,payload:d.payload,loader:d.loader,source:d.source,createdAt:fs.serverTimestamp()});
+  $("outMsg").textContent="projeto salvo: "+d.name;
+  refresh();
+ }catch(e){$("outMsg").textContent="erro ao salvar: "+e.message;}
+}
+
+$("loginBtn").onclick=async()=>{
+ if(!auth){$("userLabel").textContent="Firebase não carregou";return;}
+ try{await auth.signInWithPopup(provider);}catch(e){$("userLabel").textContent="erro: "+e.message;}
+};
+$("logoutBtn").onclick=async()=>{if(auth)await auth.signOut();};
+window.FB={save:save,refresh:refresh};
 </script>
 </body>
 </html>
