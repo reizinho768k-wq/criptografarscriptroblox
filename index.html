@@ -58,7 +58,7 @@ footer{text-align:center;color:#5f5f6b;font-size:10px;margin-top:22px}
   <input type="text" id="name" value="protected_script" spellcheck="false">
   <label>Encryption key</label>
   <div class="row"><input type="text" id="key" value="u6LMTIbManwPWbEs" spellcheck="false"><button type="button" class="mini" onclick="SK.genkey()">Generate</button></div>
-  <label>Encryption layers (marque as que quer)</label>
+  <label>Encryption layers</label>
   <div class="layers">
    <label><input type="checkbox" id="l_xor" checked> XOR</label>
    <label><input type="checkbox" id="l_caesar"> CAESAR</label>
@@ -76,17 +76,18 @@ footer{text-align:center;color:#5f5f6b;font-size:10px;margin-top:22px}
  <section class="card">
   <h2>Output</h2>
   <div class="block">
-   <div class="block-head"><b>PAYLOAD</b><button type="button" class="cp" onclick="SK.copy('blobOut')">copiar</button></div>
+   <div class="block-head"><b>PAYLOAD</b><button type="button" class="cp" onclick="SK.copy('blobOut','payload')">copiar</button></div>
    <pre id="blobOut">// payload aparece aqui</pre>
   </div>
   <div class="block">
-   <div class="block-head"><b>LOADER LUA</b><button type="button" class="cp" onclick="SK.copy('loaderOut')">copiar</button><button type="button" class="cp" onclick="SK.download()">baixar .lua</button></div>
+   <div class="block-head"><b>LOADER LUA</b><button type="button" class="cp" onclick="SK.copy('loaderOut','loader')">copiar</button><button type="button" class="cp" onclick="SK.download()">baixar .lua</button></div>
    <pre id="loaderOut">-- loader aparece aqui</pre>
   </div>
   <div class="chips">
-   <div class="chip"><small>PROTECTION</small><span id="chipLayers">xor – base64</span></div>
-   <div class="chip"><small>KEY</small><span id="chipKey">u6LMTIbManwPWbEs</span><button type="button" class="cp" onclick="SK.copyText(document.getElementById('chipKey').textContent)">copiar</button></div>
+   <div class="chip"><small>PROTECTION</small><span id="chipLayers">xor – base64</span><button type="button" class="cp" onclick="SK.copyText(document.getElementById('chipLayers').textContent,'camadas')">copiar</button></div>
+   <div class="chip"><small>KEY</small><span id="chipKey">u6LMTIbManwPWbEs</span><button type="button" class="cp" onclick="SK.copyText(document.getElementById('chipKey').textContent,'chave')">copiar</button></div>
   </div>
+  <div class="msg" id="outMsg"></div>
  </section>
 </div>
 
@@ -264,13 +265,51 @@ __lc_fn()
  }
 
  function say(t,err){const m=$("msg");m.textContent=t;m.className="msg"+(err?" err":"");}
+ function outSay(t,err){const m=$("outMsg");m.textContent=t;m.className="msg"+(err?" err":"");}
  function chips(){const ls=list();$("chipLayers").textContent=ls.join(" – ");$("chipKey").textContent=$("key").value;}
  DEF.forEach(x=>$(x[1]).addEventListener("change",chips));
  $("key").addEventListener("input",chips);
  chips();
 
+ function selectText(id){
+  const el=$(id);
+  const range=document.createRange();
+  range.selectNodeContents(el);
+  const sel=window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+ }
+ function oldCopy(t,label,id){
+  try{
+   const ta=document.createElement("textarea");
+   ta.value=t;
+   ta.style.position="fixed";
+   ta.style.top="0";
+   ta.style.left="0";
+   ta.style.width="2em";
+   ta.style.height="2em";
+   ta.style.opacity="0";
+   document.body.appendChild(ta);
+   ta.focus();ta.select();ta.setSelectionRange(0,t.length);
+   const ok=document.execCommand("copy");
+   document.body.removeChild(ta);
+   if(ok){outSay(label+" copiado.");return;}
+  }catch(e){}
+  if(id){selectText(id);outSay("selecione o texto e use Ctrl+C.",true);}
+  else outSay("copia manual: selecione o texto.",true);
+ }
+ function copyText(t,label,id){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   try{
+    navigator.clipboard.writeText(t).then(()=>outSay(label+" copiado.")).catch(()=>oldCopy(t,label,id));
+    return;
+   }catch(e){}
+  }
+  oldCopy(t,label,id);
+ }
+
  function run(){
-  const src=$("src").value, key=cleanKey($("key").value), ls=list();
+  const src=$("src").value,key=cleanKey($("key").value),ls=list();
   if(!src.trim()){say("cole uma script primeiro.",true);return null;}
   if(!key){say("chave vazia.",true);return null;}
   if(!ls.length){say("marque ao menos uma camada.",true);return null;}
@@ -291,9 +330,10 @@ __lc_fn()
    $("checkKey").value=r.key;
    chips();
    say("ok · "+r.ls.join(" → ")+" · payload e loader prontos.");
+   outSay("use copiar ou baixar ao lado.");
   },
   test:function(){
-   const src="print('teste ok')", key=cleanKey($("key").value)||"testkey", ls=list();
+   const src="print('teste ok')",key=cleanKey($("key").value)||"testkey",ls=list();
    try{
     const p=encryptLua(src,key,ls);
     const out=decryptLua(p,key,ls);
@@ -312,17 +352,30 @@ __lc_fn()
    let s="";for(let i=0;i<r.length;i++)s+=a[r[i]%a.length];
    $("key").value=s;$("checkKey").value=s;chips();
   },
-  copy:function(id){this.copyText($(id).textContent);},
-  copyText:function(t){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(()=>old(t));else old(t);},
+  copy:function(id,label){
+   const t=$(id).textContent;
+   if(!t||t.indexOf("aparece aqui")>=0){outSay("gere o loader primeiro.",true);return;}
+   copyText(t,label,id);
+  },
+  copyText:function(t,label){copyText(t,label||"texto",null);},
   download:function(){
    const code=$("loaderOut").textContent;
-   if(!code.startsWith("-- LuaCoder-compatible"))return;
-   const u=URL.createObjectURL(new Blob([code],{type:"text/plain"}));
-   const a=document.createElement("a");a.href=u;a.download="protected_script.lua";
-   document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(u);
+   if(!code||code.indexOf("-- LuaCoder-compatible")!==0){outSay("gere o loader antes de baixar.",true);return;}
+   try{
+    const name=($("name").value||"protected_script").replace(/[^A-Za-z0-9_-]/g,"")||"protected_script";
+    const blob=new Blob([code],{type:"text/plain;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.style.display="none";
+    a.href=url;
+    a.download=name+".lua";
+    document.body.appendChild(a);
+    a.click();
+    window.setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url);},1000);
+    outSay("download iniciado: "+a.download);
+   }catch(e){outSay("download falhou: "+e.message,true);}
   }
  };
- function old(t){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();}
 })();
 </script>
 </body>
